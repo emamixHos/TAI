@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAI Admin - Teacher Profile</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="/static/css/admin_dashboard.css" rel="stylesheet">
+    
+    <style>
+        /* ============================================
+           TAI - Admin Teacher Profile Styles
+           ============================================ */
+
+        /* Profile Header */
+        .profile-header {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #4f46e5;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 600;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            margin: 0 0 2px 0;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .profile-code {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .profile-status {
+            display: inline-block;
+            padding: 2px 14px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 4px 0;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .profile-email,
+        .profile-phone {
+            color: #6b7280;
+            font-size: 0.85rem;
+            margin: 2px 0;
+        }
+
+        /* ============================================
+           PROFILE DETAILS - TABULAR
+           ============================================ */
+
+        .profile-details {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+        }
+
+        .details-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        .details-section {
+            padding: 18px 20px;
+        }
+
+        .details-section.border-right {
+            border-right: 1px solid #e5e7eb;
+        }
+
+        .details-section.full-width {
+            grid-column: 1 / -1;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .section-title {
+            font-weight: 600;
+            color: #1a1a2e;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .section-title i {
+            color: #4f46e5;
+        }
+
+        /* ============================================
+           TABLE WITH VISIBLE BORDERS
+           ============================================ */
+
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        /* Each row gets a bottom border */
+        .details-table tr {
+            border-bottom: 1px solid #d1d5db;
+        }
+
+        /* Last row has no border */
+        .details-table tr:last-child {
+            border-bottom: none;
+        }
+
+        /* Table cells */
+        .details-table td {
+            padding: 8px 4px;
+            vertical-align: middle;
+        }
+
+        /* Label column - with right border */
+        .details-table td.label {
+            width: 130px;
+            color: #6b7280;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-right: 1px solid #d1d5db;
+            padding-right: 12px;
+        }
+
+        /* Value column */
+        .details-table td.value {
+            color: #1a1a2e;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding-left: 12px;
+        }
+
+        /* Highlight Teacher Code Row */
+        .highlight-row {
+            background: #f8fafc;
+        }
+
+        .code-highlight {
+            display: inline-block;
+            background: #4f46e5;
+            color: white;
+            padding: 2px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 0.5px;
+        }
+
+        /* ============================================
+           ACTION BUTTONS
+           ============================================ */
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 16px;
+        }
+
+        .action-buttons .btn {
+            border-radius: 6px;
+            padding: 5px 16px;
+            font-size: 0.85rem;
+        }
+
+        .action-buttons .btn-warning {
+            color: #fff;
+        }
+
+        .action-buttons .btn-warning:hover {
+            color: #fff;
+        }
+
+        .action-buttons .btn-info {
+            color: #fff;
+        }
+
+        .action-buttons .btn-info:hover {
+            color: #fff;
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+            }
+            
+            .profile-avatar {
+                width: 70px;
+                height: 70px;
+                font-size: 1.5rem;
+            }
+            
+            .profile-name {
+                font-size: 1.3rem;
+            }
+            
+            .details-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .details-section.border-right {
+                border-right: none;
+                border-bottom: 1px solid #e5e7eb;
+            }
+            
+            .details-section.full-width {
+                border-top: 1px solid #e5e7eb;
+            }
+            
+            .details-table td {
+                display: block;
+                padding: 4px 0;
+                border: none !important;
+            }
+            
+            .details-table td.label {
+                width: 100%;
+                font-size: 0.75rem;
+                padding-bottom: 0;
+                border-right: none !important;
+            }
+            
+            .details-table td.value {
+                font-size: 0.85rem;
+                padding-top: 0;
+                padding-left: 0;
+                padding-bottom: 6px;
+                border-bottom: 1px solid #d1d5db !important;
+            }
+            
+            .details-table tr:last-child td.value {
+                border-bottom: none !important;
+            }
+            
+            .details-table tr {
+                border-bottom: none !important;
+            }
+            
+            .action-buttons .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="admin-top-nav">
+    <div class="logo">
+        <a href="/admin/dashboard">
+            <img src="/static/images/logo.png" alt="TAI Logo">
+        </a>
+    </div>
+    <div class="user-menu">
+        <span class="user-name"><i class="fas fa-user-circle me-1"></i> Admin</span>
+        <a href="/login" class="btn-logout" onclick="localStorage.removeItem('access_token'); window.location.href='/login'">Logout</a>
+    </div>
+</div>
+
+<div class="admin-wrapper">
+    <div class="admin-sidebar">
+        <div class="sidebar-header">
+            <h5 class="mb-0">Admin Panel</h5>
+            <small>Edo State TAI System</small>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="/admin/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a class="nav-link" href="/admin/teachers"><i class="fas fa-chalkboard-user"></i> All Teachers</a>
+            <a class="nav-link" href="/admin/register-teacher"><i class="fas fa-user-plus"></i> Register Teacher</a>
+            <a class="nav-link" href="/admin/schools"><i class="fas fa-school"></i> Schools</a>
+        </nav>
+    </div>
+    
+    <div class="admin-content" id="profileContent">
+        <div class="text-center py-5">
+            <i class="fas fa-spinner fa-spin fa-2x text-primary"></i>
+            <p class="mt-2 text-muted">Loading teacher profile...</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ============================================
+// TAI Admin - Teacher Profile
+// ============================================
+
+var token = localStorage.getItem('access_token');
+if (!token) {
+    window.location.href = '/login';
+}
+
+var pathParts = window.location.pathname.split('/');
+var teacherId = pathParts[pathParts.length - 1];
+
+console.log('Teacher profile loaded for ID:', teacherId);
+
+async function loadTeacherProfile() {
+    try {
+        var res = await fetch('/api/admin/teachers/' + teacherId, {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        
+        var data = await res.json();
+        console.log('Teacher data:', data);
+        
+        if (data.success) {
+            var teacher = data;
+            renderProfile(teacher);
+        } else {
+            document.getElementById('profileContent').innerHTML = 
+                '<div class="text-center py-5">' +
+                    '<i class="fas fa-exclamation-triangle fa-3x text-danger"></i>' +
+                    '<h4 class="mt-3 text-danger">Teacher Not Found</h4>' +
+                    '<p class="text-muted">' + (data.detail || 'The teacher profile could not be found.') + '</p>' +
+                    '<a href="/admin/teachers" class="btn btn-primary mt-3">' +
+                        '<i class="fas fa-arrow-left me-2"></i>Back to Teachers' +
+                    '</a>' +
+                '</div>';
+        }
+    } catch(e) {
+        console.error('Error:', e);
+        document.getElementById('profileContent').innerHTML = 
+            '<div class="text-center py-5">' +
+                '<i class="fas fa-exclamation-triangle fa-3x text-danger"></i>' +
+                '<h4 class="mt-3 text-danger">Error Loading Profile</h4>' +
+                '<p class="text-muted">' + e.message + '</p>' +
+                '<a href="/admin/teachers" class="btn btn-primary mt-3">' +
+                    '<i class="fas fa-arrow-left me-2"></i>Back to Teachers' +
+                '</a>' +
+            '</div>';
+    }
+}
+
+function renderProfile(teacher) {
+    var t = teacher;
+    
+    var initials = (t.first_name ? t.first_name[0] : '') + (t.surname ? t.surname[0] : '');
+    var statusClass = t.is_active ? 'status-active' : 'status-inactive';
+    var statusText = t.is_active ? 'Active' : 'Inactive';
+    
+    // Check if profile picture exists
+    var hasProfilePic = t.profile_picture && t.profile_picture !== 'null' && t.profile_picture !== '';
+    
+    var formatDate = function(dateStr) {
+        if (!dateStr) return 'N/A';
+        try {
+            var date = new Date(dateStr);
+            return date.toLocaleDateString('en-NG', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        } catch {
+            return dateStr;
+        }
+    };
+    
+    // Build avatar HTML - show image if exists, otherwise show initials
+    var avatarHtml = '';
+    if (hasProfilePic) {
+        avatarHtml = '<img src="' + t.profile_picture + '" alt="Profile Picture">';
+    } else {
+        avatarHtml = initials || 'T';
+    }
+    
+    var html = 
+        '<!-- Back Button -->' +
+        '<div class="mb-3">' +
+            '<a href="/admin/teachers" class="btn btn-sm btn-outline-secondary">' +
+                '<i class="fas fa-arrow-left me-1"></i> Back to Teachers' +
+            '</a>' +
+        '</div>' +
+        
+        '<!-- Profile Header -->' +
+        '<div class="profile-header">' +
+            '<div class="profile-avatar">' +
+                avatarHtml +
+            '</div>' +
+            '<div class="profile-info">' +
+                '<h3 class="profile-name">' + (t.first_name || '') + ' ' + (t.surname || '') + '</h3>' +
+                '<div class="profile-code">' +
+                    '<i class="fas fa-id-card me-1"></i> ' + (t.teacher_code || 'N/A') +
+                '</div>' +
+                '<div class="profile-status ' + statusClass + '">' + statusText + '</div>' +
+                '<div class="profile-email">' +
+                    '<i class="fas fa-envelope me-1"></i> ' + (t.email || 'N/A') +
+                '</div>' +
+                '<div class="profile-phone">' +
+                    '<i class="fas fa-phone me-1"></i> ' + (t.phone || 'N/A') +
+                '</div>' +
+            '</div>' +
+        '</div>' +
+        
+        '<!-- Tabular Details -->' +
+        '<div class="profile-details mt-4">' +
+            '<div class="details-row">' +
+                '<!-- Personal Information -->' +
+                '<div class="details-section border-right">' +
+                    '<h6 class="section-title"><i class="fas fa-user me-2"></i>Personal Information</h6>' +
+                    '<table class="details-table">' +
+                        '<tr><td class="label">First Name</td><td class="value">' + (t.first_name || 'N/A') + '</td></tr>' +
+                        '<tr><td class="label">Surname</td><td class="value">' + (t.surname || 'N/A') + '</td></tr>' +
+                        '<tr><td class="label">Other Name</td><td class="value">' + (t.other_name || 'N/A') + '</td></tr>' +
+                        '<tr><td class="label">Gender</td><td class="value">' + (t.gender ? t.gender.charAt(0).toUpperCase() + t.gender.slice(1) : 'N/A') + '</td></tr>' +
+                        '<tr><td class="label">Marital Status</td><td class="value">' + (t.marital_status ? t.marital_status.charAt(0).toUpperCase() + t.marital_status.slice(1) : 'N/A') + '</td></tr>' +
+                        '<tr><td class="label">Date of Birth</td><td class="value">' + formatDate(t.date_of_birth) + '</td></tr>' +
+                        '<tr><td class="label">Phone</td><td class="value">' + (t.phone || 'N/A') + '</td></tr>' +
+                        '<tr><td class="label">Home Address</td><td class="value">' + (t.home_address || 'N/A') + '</td></tr>' +
+                    '</table>' +
+                '</div>' +
+                
+                '<!-- Employment Information -->' +
+                '<div class="details-section">' +
+                    '<h6 class="section-title"><i class="fas fa-briefcase me-2"></i>Employment Information</h6>' +
+                    '<table class="details-table">' +
+                        '<tr class="highlight-row">' +
+                            '<td class="label">Teacher Code</td>' +
+                            '<td class="value"><span class="code-highlight">' + (t.teacher_code || 'N/A') + '</span></td>' +
+                        '</tr>' +
+                        '<tr><td class="label">School</td><td class="value">' + (t.school_name || 'N/A') + '</td></tr>' +
+                        '<tr><td class="label">LGA</td><td class="value">' + (t.lga || 'N/A') + '</td></tr>' +
+                        '<tr><td class="label">Employment Date</td><td class="value">' + formatDate(t.employment_date) + '</td></tr>' +
+                        '<tr><td class="label">Subjects Assigned</td><td class="value">' + (t.subjects_assigned && t.subjects_assigned.length > 0 ? t.subjects_assigned.join(', ') : 'N/A') + '</td></tr>' +
+                        '<tr><td class="label">Classes Assigned</td><td class="value">' + (t.classes_assigned && t.classes_assigned.length > 0 ? t.classes_assigned.join(', ') : 'N/A') + '</td></tr>' +
+                    '</table>' +
+                '</div>' +
+            '</div>' +
+            
+            '<!-- Account Status - Full Width -->' +
+            '<div class="details-row">' +
+                '<div class="details-section full-width">' +
+                    '<h6 class="section-title"><i class="fas fa-shield-alt me-2"></i>Account Status</h6>' +
+                    '<table class="details-table">' +
+                        '<tr>' +
+                            '<td class="label">Status</td>' +
+                            '<td class="value">' +
+                                '<span class="badge ' + (t.is_active ? 'bg-success' : 'bg-danger') + '">' + (t.is_active ? 'Active' : 'Inactive') + '</span>' +
+                            '</td>' +
+                        '</tr>' +
+                        '<tr>' +
+                            '<td class="label">Suspended</td>' +
+                            '<td class="value">' +
+                                '<span class="badge ' + (t.is_suspended ? 'bg-danger' : 'bg-success') + '">' + (t.is_suspended ? 'Yes' : 'No') + '</span>' +
+                            '</td>' +
+                        '</tr>' +
+                        '<tr><td class="label">Member Since</td><td class="value">' + formatDate(t.created_at) + '</td></tr>' +
+                        '<tr><td class="label">Last Updated</td><td class="value">' + formatDate(t.updated_at) + '</td></tr>' +
+                    '</table>' +
+                '</div>' +
+            '</div>' +
+        '</div>' +
+        
+        '<!-- Action Buttons -->' +
+        '<div class="action-buttons mt-4">' +
+            '<a href="/admin/teachers" class="btn btn-secondary btn-sm">' +
+                '<i class="fas fa-arrow-left me-1"></i> Back' +
+            '</a>' +
+            '<a href="/admin/edit-teacher/' + t.id + '" class="btn btn-warning btn-sm">' +
+                '<i class="fas fa-edit me-1"></i> Edit' +
+            '</a>';
+            
+    if (t.is_suspended) {
+        html += '<button class="btn btn-success btn-sm" onclick="activateTeacher(' + t.id + ')">' +
+                    '<i class="fas fa-check-circle me-1"></i> Activate' +
+                '</button>';
+    } else {
+        html += '<button class="btn btn-warning btn-sm" onclick="suspendTeacher(' + t.id + ')">' +
+                    '<i class="fas fa-ban me-1"></i> Suspend' +
+                '</button>';
+    }
+    
+    html += 
+            '<button class="btn btn-info btn-sm text-white" onclick="resetPassword(' + t.id + ')">' +
+                '<i class="fas fa-key me-1"></i> Reset Password' +
+            '</button>' +
+            '<button class="btn btn-danger btn-sm" onclick="deleteTeacher(' + t.id + ')">' +
+                '<i class="fas fa-trash me-1"></i> Delete' +
+            '</button>' +
+        '</div>';
+    
+    document.getElementById('profileContent').innerHTML = html;
+}
+
+// ============================================
+// ACTION FUNCTIONS
+// ============================================
+
+async function suspendTeacher(id) {
+    if (!confirm('Are you sure you want to suspend this teacher?')) return;
+    try {
+        var res = await fetch('/api/admin/teachers/' + id + '/suspend', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        var data = await res.json();
+        if (data.success) {
+            alert('Teacher suspended successfully');
+            location.reload();
+        } else {
+            alert('Failed: ' + (data.detail || 'Unknown error'));
+        }
+    } catch(e) {
+        alert('Error: ' + e.message);
+    }
+}
+
+async function activateTeacher(id) {
+    if (!confirm('Are you sure you want to activate this teacher?')) return;
+    try {
+        var res = await fetch('/api/admin/teachers/' + id + '/activate', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        var data = await res.json();
+        if (data.success) {
+            alert('Teacher activated successfully');
+            location.reload();
+        } else {
+            alert('Failed: ' + (data.detail || 'Unknown error'));
+        }
+    } catch(e) {
+        alert('Error: ' + e.message);
+    }
+}
+
+async function resetPassword(id) {
+    if (!confirm('Reset password for this teacher?')) return;
+    try {
+        var res = await fetch('/api/admin/teachers/' + id + '/reset-password', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        var data = await res.json();
+        if (data.success) {
+            alert('Password reset successful!\n\nTemporary Password: ' + data.temporary_password + '\n\nPlease share this with the teacher.');
+        } else {
+            alert('Failed: ' + (data.detail || 'Unknown error'));
+        }
+    } catch(e) {
+        alert('Error: ' + e.message);
+    }
+}
+
+async function deleteTeacher(id) {
+    if (!confirm('Permanently delete this teacher? This action cannot be undone!')) return;
+    if (!confirm('Are you absolutely sure?')) return;
+    try {
+        var res = await fetch('/api/admin/teachers/' + id, {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        var data = await res.json();
+        if (data.success) {
+            alert('Teacher deleted successfully');
+            window.location.href = '/admin/teachers';
+        } else {
+            alert('Failed: ' + (data.detail || 'Unknown error'));
+        }
+    } catch(e) {
+        alert('Error: ' + e.message);
+    }
+}
+
+loadTeacherProfile();
+</script>
+</body>
+</html>

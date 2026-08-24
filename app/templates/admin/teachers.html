@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAI Admin - All Teachers</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Admin Dashboard CSS -->
+    <link href="/static/css/admin_dashboard.css" rel="stylesheet">
+    
+    <!-- Admin Teachers CSS -->
+    <link href="/static/css/admin_teachers.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Top Navigation -->
+<div class="admin-top-nav">
+    <div class="logo">
+        <a href="/admin/dashboard">
+            <img src="/static/images/logo.png" alt="TAI Logo">
+        </a>
+    </div>
+    <div class="user-menu">
+        <span class="user-name"><i class="fas fa-user-circle me-1"></i> Admin</span>
+        <a href="/login" class="btn-logout" onclick="localStorage.removeItem('access_token'); window.location.href='/login'">Logout</a>
+    </div>
+</div>
+
+<!-- Main Wrapper -->
+<div class="admin-wrapper">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+        <div class="sidebar-header">
+            <h5 class="mb-0">Admin Panel</h5>
+            <small>Edo State TAI System</small>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="/admin/dashboard">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a class="nav-link active" href="/admin/teachers">
+                <i class="fas fa-chalkboard-user"></i> All Teachers
+            </a>
+            <a class="nav-link" href="/admin/register-teacher">
+                <i class="fas fa-user-plus"></i> Register Teacher
+            </a>
+            <a class="nav-link" href="/admin/schools">
+                <i class="fas fa-school"></i> Schools
+            </a>
+        </nav>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="admin-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-chalkboard-user me-2"></i>All Teachers</h2>
+            <a href="/admin/register-teacher" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Register Teacher
+            </a>
+        </div>
+        
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>School</th>
+                            <th>LGA</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teachersTable">
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <p>Loading teachers...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ============================================
+// TAI Admin - Teachers Management
+// ============================================
+
+const token = localStorage.getItem('access_token');
+if (!token) {
+    window.location.href = '/login';
+}
+
+console.log('✅ Teachers page loaded');
+
+async function loadTeachers() {
+    try {
+        console.log('📤 Fetching teachers...');
+        const res = await fetch('/api/admin/teachers', {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        
+        const data = await res.json();
+        console.log('📥 Teachers data:', data);
+        
+        const tbody = document.getElementById('teachersTable');
+        
+        // Check if the response has the expected structure
+        if (data.success && data.teachers && data.teachers.length > 0) {
+            tbody.innerHTML = data.teachers.map(function(teacher) {
+                const statusClass = teacher.is_active ? 'status-active' : 'status-inactive';
+                const statusText = teacher.is_active ? 'Active' : 'Inactive';
+                
+                return '<tr>' +
+                    '<td>' + teacher.id + '</td>' +
+                    '<td><strong>' + teacher.first_name + ' ' + teacher.surname + '</strong></td>' +
+                    '<td>' + (teacher.email || 'N/A') + '</td>' +
+                    '<td>' + (teacher.school_name || 'N/A') + '</td>' +
+                    '<td>' + (teacher.lga || 'N/A') + '</td>' +
+                    '<td><span class="' + statusClass + '">' + statusText + '</span></td>' +
+                    '<td>' +
+                        '<a href="/admin/teacher-profile/' + teacher.id + '" class="btn-view">' +
+                            '<i class="fas fa-eye"></i> View' +
+                        '</a>' +
+                    '</td>' +
+                '</tr>';
+            }).join('');
+        } else {
+            tbody.innerHTML = '<tr><td colspan="7" class="empty-state">' +
+                '<i class="fas fa-users"></i>' +
+                '<p>No teachers found</p>' +
+                '<small class="text-muted">Click "Register Teacher" to add your first teacher.</small>' +
+                '</td></tr>';
+        }
+    } catch(e) {
+        console.error('❌ Error loading teachers:', e);
+        document.getElementById('teachersTable').innerHTML = '<tr><td colspan="7" class="empty-state">' +
+            '<i class="fas fa-exclamation-triangle text-danger"></i>' +
+            '<p class="text-danger">Error loading teachers</p>' +
+            '<small class="text-muted">' + e.message + '</small>' +
+            '</td></tr>';
+    }
+}
+
+// Load teachers on page load
+loadTeachers();
+</script>
+</body>
+</html>

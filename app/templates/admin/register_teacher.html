@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAI Admin - Register Teacher</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Admin Dashboard CSS (for top nav and sidebar) -->
+    <link href="/static/css/admin_dashboard.css" rel="stylesheet">
+    
+    <!-- Admin Register CSS -->
+    <link href="/static/css/admin_register.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Top Navigation -->
+<div class="admin-top-nav">
+    <div class="logo">
+        <a href="/admin/dashboard">
+            <img src="/static/images/logo.png" alt="TAI Logo">
+        </a>
+    </div>
+    <div class="user-menu">
+        <span class="user-name"><i class="fas fa-user-circle me-1"></i> Admin</span>
+        <a href="/login" class="btn-logout" onclick="localStorage.removeItem('access_token')">Logout</a>
+    </div>
+</div>
+
+<!-- Main Wrapper -->
+<div class="admin-wrapper">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+        <div class="sidebar-header">
+            <h5 class="mb-0">Admin Panel</h5>
+            <small>Edo State TAI System</small>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="/admin/dashboard">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a class="nav-link" href="/admin/teachers">
+                <i class="fas fa-chalkboard-user"></i> All Teachers
+            </a>
+            <a class="nav-link active" href="/admin/register-teacher">
+                <i class="fas fa-user-plus"></i> Register Teacher
+            </a>
+            <a class="nav-link" href="/admin/schools">
+                <i class="fas fa-school"></i> Schools
+            </a>
+        </nav>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="admin-content">
+        <h2 class="mb-4"><i class="fas fa-user-plus me-2"></i>Register New Teacher</h2>
+        
+        <div class="form-card">
+            <form id="registerForm">
+                <!-- Personal Information -->
+                <div class="form-section">
+                    <h5>Personal Information</h5>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="required">First Name</label>
+                            <input type="text" id="first_name" name="first_name" class="form-control" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="required">Surname</label>
+                            <input type="text" id="surname" name="surname" class="form-control" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Other Name</label>
+                            <input type="text" id="other_name" name="other_name" class="form-control">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="required">Gender</label>
+                            <select id="gender" name="gender" class="form-select" required>
+                                <option value="">Select</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Marital Status</label>
+                            <select id="marital_status" name="marital_status" class="form-select">
+                                <option value="">Select</option>
+                                <option value="single">Single</option>
+                                <option value="married">Married</option>
+                                <option value="divorced">Divorced</option>
+                                <option value="widowed">Widowed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Date of Birth</label>
+                            <input type="date" id="date_of_birth" name="date_of_birth" class="form-control">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="required">Phone</label>
+                            <input type="tel" id="phone" name="phone" class="form-control" required>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label>Home Address</label>
+                            <textarea id="home_address" name="home_address" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Employment Information -->
+                <div class="form-section">
+                    <h5>Employment Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="required">School</label>
+                            <select id="school_id" name="school_id" class="form-select" required>
+                                <option value="">Select School</option>
+                                <!-- Will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="required">LGA</label>
+                            <select id="lga" name="lga" class="form-select" required>
+                                <option value="">Select LGA</option>
+                                <option value="Akoko-Edo">Akoko-Edo</option>
+                                <option value="Egor">Egor</option>
+                                <option value="Esan Central">Esan Central</option>
+                                <option value="Esan North-East">Esan North-East</option>
+                                <option value="Esan South-East">Esan South-East</option>
+                                <option value="Esan West">Esan West</option>
+                                <option value="Etsako Central">Etsako Central</option>
+                                <option value="Etsako East">Etsako East</option>
+                                <option value="Etsako West">Etsako West</option>
+                                <option value="Igueben">Igueben</option>
+                                <option value="Ikpoba-Okha">Ikpoba-Okha</option>
+                                <option value="Oredo">Oredo</option>
+                                <option value="Orhionmwon">Orhionmwon</option>
+                                <option value="Ovia North-East">Ovia North-East</option>
+                                <option value="Ovia South-West">Ovia South-West</option>
+                                <option value="Owan East">Owan East</option>
+                                <option value="Owan West">Owan West</option>
+                                <option value="Uhunmwonde">Uhunmwonde</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Employment Date</label>
+                            <input type="date" id="employment_date" name="employment_date" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Subjects Assigned</label>
+                            <input type="text" id="subjects_assigned" name="subjects_assigned" class="form-control" placeholder="e.g., Mathematics, English">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Classes Assigned</label>
+                            <input type="text" id="classes_assigned" name="classes_assigned" class="form-control" placeholder="e.g., JSS1, JSS2">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Login Credentials -->
+                <div class="form-section">
+                    <h5>Login Credentials</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="required">Email</label>
+                            <input type="email" id="email" name="email" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="required">Username</label>
+                            <input type="text" id="username" name="username" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="required">Password</label>
+                            <input type="password" id="password" name="password" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Register Teacher</button>
+                    <a href="/admin/teachers" class="btn btn-secondary ms-2">Cancel</a>
+                </div>
+                <div id="formMessage" class="mt-3 text-center"></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const token = localStorage.getItem('access_token');
+    if (!token) {
+        window.location.href = '/login';
+    }
+    
+    // Load schools on page load
+    async function loadSchools() {
+        try {
+            const response = await fetch('/api/admin/schools', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await response.json();
+            
+            if (data.success && data.schools) {
+                const select = document.getElementById('school_id');
+                data.schools.forEach(school => {
+                    const option = document.createElement('option');
+                    option.value = school.id;
+                    option.textContent = school.name;
+                    select.appendChild(option);
+                });
+            }
+        } catch (error) {
+            console.error('Error loading schools:', error);
+        }
+    }
+    
+    loadSchools();
+    
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Get form data
+        const formData = new FormData(e.target);
+        
+        // Build the data object matching the API schema
+        const data = {
+            first_name: formData.get('first_name'),
+            surname: formData.get('surname'),
+            other_name: formData.get('other_name') || null,
+            gender: formData.get('gender'),
+            marital_status: formData.get('marital_status') || null,
+            date_of_birth: formData.get('date_of_birth') || null,
+            phone: formData.get('phone'),
+            home_address: formData.get('home_address') || null,
+            school_id: parseInt(formData.get('school_id')),
+            lga: formData.get('lga'),
+            employment_date: formData.get('employment_date') || null,
+            subjects_assigned: formData.get('subjects_assigned') ? 
+                formData.get('subjects_assigned').split(',').map(s => s.trim()).filter(s => s) : [],
+            classes_assigned: formData.get('classes_assigned') ? 
+                formData.get('classes_assigned').split(',').map(s => s.trim()).filter(s => s) : [],
+            email: formData.get('email'),
+            username: formData.get('username'),
+            password: formData.get('password')
+        };
+        
+        console.log('Sending data:', data);
+        
+        const submitBtn = document.getElementById('submitBtn');
+        const msgDiv = document.getElementById('formMessage');
+        
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Registering...';
+        msgDiv.innerHTML = '';
+        
+        try {
+            const res = await fetch('/api/teachers/register', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json', 
+                    'Authorization': 'Bearer ' + token 
+                },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await res.json();
+            
+            if (res.ok && result.success) {
+                msgDiv.innerHTML = '<div class="alert alert-success">' + result.message + '</div>';
+                e.target.reset();
+                // Reset the select to default
+                document.getElementById('school_id').value = '';
+            } else {
+                let errorMsg = result.detail || 'Registration failed';
+                if (typeof errorMsg === 'object') {
+                    errorMsg = JSON.stringify(errorMsg);
+                }
+                msgDiv.innerHTML = '<div class="alert alert-danger">Error: ' + errorMsg + '</div>';
+            }
+        } catch(error) {
+            msgDiv.innerHTML = '<div class="alert alert-danger">Connection error: ' + error.message + '</div>';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = 'Register Teacher';
+        }
+    });
+</script>
+</body>
+</html>

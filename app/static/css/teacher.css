@@ -1,0 +1,184 @@
+/* ============================================
+   TAI - Teacher Main Styles
+   ============================================ */
+
+/* Top Navigation */
+.navbar {
+    background: #1e3a5f !important;
+    padding: 10px 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-brand img {
+    height: 40px;
+}
+
+.nav-link {
+    color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.nav-link:hover {
+    color: white !important;
+}
+
+.dropdown-menu {
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Teacher Wrapper */
+.teacher-wrapper {
+    display: flex;
+    margin-top: 65px;
+    min-height: calc(100vh - 65px);
+}
+
+/* Sidebar */
+.teacher-sidebar {
+    width: 260px;
+    background: #2c3e50;
+    position: fixed;
+    left: 0;
+    top: 65px;
+    bottom: 0;
+    overflow-y: auto;
+    transition: all 0.3s;
+    z-index: 99;
+}
+
+.teacher-sidebar .sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.teacher-sidebar .sidebar-header h5 {
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.teacher-sidebar .sidebar-header small {
+    font-size: 11px;
+    opacity: 0.7;
+}
+
+.teacher-sidebar .nav-link {
+    display: block;
+    color: rgba(255, 255, 255, 0.8);
+    padding: 12px 20px;
+    text-decoration: none;
+    transition: all 0.3s;
+}
+
+.teacher-sidebar .nav-link:hover,
+.teacher-sidebar .nav-link.active {
+    background: #34495e;
+    color: white;
+}
+
+.teacher-sidebar .nav-link i {
+    width: 25px;
+    margin-right: 10px;
+}
+
+/* Main Content */
+.teacher-content {
+    flex: 1;
+    margin-left: 260px;
+    padding: 20px 30px;
+    background: #f5f6fa;
+    min-height: 100vh;
+}
+
+/* Mobile Menu Button */
+.btn-menu-mobile {
+    display: none;
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    cursor: pointer;
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Stats Cards */
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1e3a5f;
+}
+
+.stat-label {
+    color: #6c757d;
+    font-size: 0.85rem;
+}
+
+/* Buttons */
+.btn-primary {
+    background: #3498db;
+    border: none;
+}
+
+.btn-primary:hover {
+    background: #2980b9;
+}
+
+.btn-success {
+    background: #28a745;
+    border: none;
+}
+
+.btn-success:hover {
+    background: #218838;
+}
+
+.btn-info {
+    background: #17a2b8;
+    border: none;
+    color: white;
+}
+
+.btn-info:hover {
+    background: #138496;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .teacher-sidebar {
+        transform: translateX(-100%);
+    }
+    
+    .teacher-sidebar.show {
+        transform: translateX(0);
+    }
+    
+    .teacher-content {
+        margin-left: 0;
+    }
+    
+    .btn-menu-mobile {
+        display: inline-block;
+    }
+}

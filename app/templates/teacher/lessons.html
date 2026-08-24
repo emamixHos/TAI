@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAI Teacher – My Lessons</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ============================================
+           LAYOUT CSS
+           ============================================ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7fc; }
+
+        .teacher-nav {
+            display: flex; align-items: center; justify-content: space-between;
+            background: linear-gradient(135deg, #2c3e50, #1a252f);
+            padding: 0 25px; height: 65px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: sticky; top: 0; z-index: 999;
+        }
+        .teacher-nav .logo { display: flex; align-items: center; gap: 12px; }
+        .teacher-nav .logo img { height: 40px; width: auto; filter: brightness(0) invert(1); }
+        .teacher-nav .logo span { color: #fff; font-size: 1.4rem; font-weight: 700; }
+        .user-info { display: flex; align-items: center; gap: 18px; color: #fff; }
+        .user-info .btn-logout {
+            background: #e74c3c; border: none; color: #fff; padding: 6px 18px;
+            border-radius: 30px; font-size: 0.85rem; font-weight: 600; text-decoration: none;
+            transition: 0.3s;
+        }
+        .user-info .btn-logout:hover { background: #c0392b; transform: scale(1.02); }
+
+        .teacher-wrapper { display: flex; min-height: calc(100vh - 65px); }
+        .teacher-sidebar {
+            width: 250px; background: #ffffff; padding: 25px 0;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.05); flex-shrink: 0;
+        }
+        .teacher-sidebar a {
+            display: flex; align-items: center; gap: 14px; padding: 12px 25px;
+            color: #2c3e50; text-decoration: none; font-weight: 500;
+            border-left: 4px solid transparent; transition: 0.2s;
+            margin: 4px 0;
+        }
+        .teacher-sidebar a i { width: 22px; font-size: 1.1rem; color: #7f8c8d; }
+        .teacher-sidebar a:hover { background: #f0f4f8; border-left-color: #3498db; }
+        .teacher-sidebar a.active { background: #eaf4fe; border-left-color: #3498db; color: #1a252f; font-weight: 600; }
+        .teacher-sidebar a.active i { color: #3498db; }
+
+        .teacher-content { flex: 1; padding: 30px 35px; background: #f4f7fc; }
+        .teacher-content h2 { font-weight: 700; color: #1a252f; margin-bottom: 5px; }
+
+        .mobile-menu-btn { display: none; }
+
+        @media (max-width: 768px) {
+            .teacher-sidebar { width: 200px; position: fixed; left: -220px; top: 65px; bottom: 0; transition: 0.3s; z-index: 1000; }
+            .teacher-sidebar.show { left: 0; }
+            .teacher-content { padding: 20px 15px; }
+            .mobile-menu-btn { display: inline-block !important; background: none; border: none; color: #1a252f; font-size: 1.5rem; margin-bottom: 15px; }
+        }
+
+        /* ============================================
+           LESSONS PAGE SPECIFIC STYLES
+           ============================================ */
+
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .search-box input { flex: 1; min-width: 200px; border-radius: 8px; border: 1px solid #e5e7eb; padding: 10px 16px; }
+        .search-box input:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+        .search-box button {
+            background: #4f46e5; color: white; border: none; padding: 10px 24px;
+            border-radius: 8px; font-weight: 500; transition: all 0.2s;
+        }
+        .search-box button:hover { background: #4338ca; }
+        .search-box .btn-outline-secondary { background: #e5e7eb; color: #374151; }
+        .search-box .btn-outline-secondary:hover { background: #d1d5db; }
+
+        .lessons-table {
+            background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #e5e7eb; overflow: hidden;
+        }
+        .lessons-table .table { margin-bottom: 0; }
+        .lessons-table .table thead { background: #f8fafc; }
+        .lessons-table .table th {
+            padding: 12px 16px; font-weight: 600; color: #6b7280;
+            font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .lessons-table .table td { padding: 12px 16px; vertical-align: middle; border-bottom: 1px solid #f3f4f6; }
+        .lessons-table .table tr:hover { background: #f8fafc; }
+        .lessons-table .table tr:last-child td { border-bottom: none; }
+
+        .badge-subject { background: #eef2ff; color: #4f46e5; padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .badge-term { background: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .badge-class { background: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+
+        .btn-view { background: #4f46e5; color: white; border: none; padding: 5px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 500; transition: 0.2s; }
+        .btn-view:hover { background: #4338ca; color: white; }
+        .btn-delete { background: #fee2e2; color: #991b1b; border: none; padding: 5px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 500; transition: 0.2s; margin-left: 5px; }
+        .btn-delete:hover { background: #fecaca; color: #7f1d1d; }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: #9ca3af; }
+        .empty-state i { font-size: 3rem; display: block; margin-bottom: 12px; }
+        .empty-state h5 { color: #6b7280; }
+
+        .pagination .page-link { color: #4f46e5; }
+        .pagination .page-item.active .page-link { background: #4f46e5; border-color: #4f46e5; color: white; }
+
+        /* ===== MODAL LESSON RENDER STYLES ===== */
+        .lesson-table {
+            width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 0.95rem;
+            border-radius: 10px; overflow: hidden;
+        }
+        .lesson-table thead th {
+            background: linear-gradient(135deg, #4f46e5, #6d28d9);
+            color: white; padding: 10px 14px; text-align: left; font-weight: 600;
+            font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .lesson-table tbody td { padding: 10px 14px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+        .lesson-table tbody tr:nth-child(even) { background: #f8fafc; }
+        .lesson-table tbody tr:hover { background: #eef2ff; }
+        .lesson-table tbody tr:last-child td { border-bottom: none; }
+
+        .obj-badge {
+            display: inline-block; padding: 3px 12px; border-radius: 12px;
+            font-size: 0.75rem; font-weight: 600;
+        }
+        .obj-badge.explain { background: #dbeafe; color: #1e40af; }
+        .obj-badge.describe { background: #d1fae5; color: #065f46; }
+        .obj-badge.identify { background: #fef3c7; color: #92400e; }
+        .obj-badge.apply { background: #fce7f3; color: #9d174d; }
+        .obj-badge.analyze { background: #ede9fe; color: #5b21b6; }
+
+        .step-card {
+            background: #f8fafc; border-radius: 10px; padding: 15px 20px;
+            margin-bottom: 10px; border-left: 4px solid #4f46e5; transition: 0.2s;
+        }
+        .step-card:hover { background: #eef2ff; transform: translateX(4px); }
+        .step-card strong { color: #1a252f; }
+        .step-card .duration { color: #6b7280; font-size: 0.85rem; }
+
+        .lesson-header {
+            padding: 15px 20px; background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-radius: 10px; color: white;
+        }
+        .lesson-header h4 { color: white; margin-bottom: 8px; }
+
+        @media (max-width: 768px) {
+            .search-box { flex-direction: column; }
+            .search-box input { min-width: auto; }
+            .lessons-table .table { font-size: 0.8rem; }
+            .lessons-table .table th, .lessons-table .table td { padding: 6px 8px; }
+            .btn-view, .btn-delete { padding: 3px 8px; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== TOP NAVIGATION ===== -->
+<div class="teacher-nav">
+    <div class="logo">
+        <img src="/static/images/logo.png" alt="TAI Logo">
+        <span>TAI Teacher</span>
+    </div>
+    <div class="user-info">
+        <span><i class="fas fa-user-circle"></i> <span id="userName">Teacher</span></span>
+        <a href="/login" class="btn-logout" onclick="localStorage.removeItem('access_token')">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </div>
+</div>
+
+<!-- ===== MAIN WRAPPER ===== -->
+<div class="teacher-wrapper">
+
+    <!-- ===== SIDEBAR ===== -->
+    <div class="teacher-sidebar" id="teacherSidebar">
+        <a href="/teacher/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="/teacher/generate-lesson"><i class="fas fa-magic"></i> Generate Lesson</a>
+        <a href="/teacher/lessons" class="active"><i class="fas fa-book"></i> My Lessons</a>
+        <a href="/teacher/questions"><i class="fas fa-question-circle"></i> Question Bank</a>
+        <a href="/teacher/attendance"><i class="fas fa-clock"></i> Attendance</a>
+        <a href="/teacher/messages"><i class="fas fa-envelope"></i> Messages</a>
+        <a href="/teacher/profile"><i class="fas fa-user"></i> My Profile</a>
+    </div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="teacher-content">
+
+        <button class="mobile-menu-btn" onclick="document.getElementById('teacherSidebar').classList.toggle('show')">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <h2><i class="fas fa-book me-2"></i>My Lessons</h2>
+
+        <!-- Search Box -->
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search by topic, subject, or class..." class="form-control">
+            <button onclick="searchLessons()"><i class="fas fa-search me-2"></i> Search</button>
+            <button onclick="clearSearch()" class="btn-outline-secondary"><i class="fas fa-times me-2"></i> Clear</button>
+        </div>
+
+        <!-- Lessons Table -->
+        <div class="lessons-table">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Subject</th>
+                        <th>Topic</th>
+                        <th>Class</th>
+                        <th>Term</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="lessonsList">
+                    <tr><td colspan="7" class="text-center py-4"><i class="fas fa-spinner fa-spin me-2"></i>Loading lessons...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <nav id="pagination" style="display: none;" class="mt-3">
+            <ul class="pagination" id="paginationList"></ul>
+        </nav>
+    </div>
+</div>
+
+<!-- ===== VIEW LESSON MODAL ===== -->
+<div class="modal fade" id="viewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-book-open me-2"></i>Lesson Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="modalLessonContent"></div>
+            </div>
+            <div class="modal-footer no-print">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="copyModalContent()">
+                    <i class="fas fa-copy me-2"></i>Copy
+                </button>
+                <button type="button" class="btn btn-success" onclick="printModalContent()">
+                    <i class="fas fa-print me-2"></i>Print
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ============================================
+// TAI - My Lessons
+// ============================================
+
+const token = localStorage.getItem('access_token');
+if (!token) { window.location.href = '/login'; }
+
+const userName = localStorage.getItem('user_name');
+if (userName) { document.getElementById('userName').innerText = userName; }
+
+let currentLessons = [];
+let currentPage = 1;
+let itemsPerPage = 10;
+
+// ============================================
+// RENDER LESSON FROM JSON
+// ============================================
+
+function renderLesson(lessonData) {
+    let data = lessonData;
+    if (typeof lessonData === 'string') {
+        try { data = JSON.parse(lessonData); } catch (e) { return `<div>${lessonData.replace(/\n/g, '<br>')}</div>`; }
+    }
+
+    let html = '';
+
+    // ===== LESSON OVERVIEW =====
+    if (data.lesson_overview) {
+        const ov = data.lesson_overview;
+        html += `<h4><i class="fas fa-table me-2"></i>Lesson Overview</h4>`;
+        html += `<table class="lesson-table">
+            <thead><tr><th>Subject</th><th>Topic</th><th>Class</th><th>Term</th><th>Duration</th></tr></thead>
+            <tbody><tr>
+                <td><strong>${ov.subject || 'N/A'}</strong></td>
+                <td>${ov.topic || 'N/A'}</td>
+                <td>${ov.class || 'N/A'}</td>
+                <td>${ov.term || 'N/A'}</td>
+                <td>${ov.duration || 'N/A'}</td>
+            </tr></tbody>
+        </table>`;
+
+        if (ov.date_time || ov.learning_objectives) {
+            html += `<table class="lesson-table">
+                <thead><tr><th>Date & Time</th><th>Learning Objectives</th></tr></thead>
+                <tbody><tr>
+                    <td><strong>${ov.date_time || 'N/A'}</strong></td>
+                    <td>
+                        ${Array.isArray(ov.learning_objectives) ? 
+                            ov.learning_objectives.map(obj => `<span class="obj-badge explain">${obj}</span>`).join(' ') :
+                            ov.learning_objectives || 'N/A'}
+                    </td>
+                </tr></tbody>
+            </table>`;
+        }
+    }
+
+    // ===== PREVIOUS KNOWLEDGE =====
+    if (data.previous_knowledge) {
+        html += `<h4><i class="fas fa-link me-2"></i>Previous Knowledge</h4>`;
+        html += `<div style="background:#f8fafc; padding:15px; border-radius:10px; margin-bottom:15px;">${data.previous_knowledge}</div>`;
+    }
+
+    // ===== BEHAVIORAL OBJECTIVES =====
+    if (data.behavioral_objectives && Array.isArray(data.behavioral_objectives) && data.behavioral_objectives.length > 0) {
+        html += `<h4><i class="fas fa-bullseye me-2"></i>Behavioral Objectives</h4>`;
+        html += `<table class="lesson-table">
+            <thead><tr><th>Objective</th><th>Success Criteria</th><th>Assessment Method</th></tr></thead>
+            <tbody>`;
+        data.behavioral_objectives.forEach(obj => {
+            const badgeClass = obj.objective ? obj.objective.toLowerCase() : '';
+            html += `<tr>
+                <td><span class="obj-badge ${badgeClass}">${obj.objective || 'N/A'}</span></td>
+                <td>${obj.success_criteria || 'N/A'}</td>
+                <td>${obj.assessment || 'N/A'}</td>
+            </tr>`;
+        });
+        html += `</tbody></table>`;
+    }
+
+    // ===== INSTRUCTIONAL MATERIALS =====
+    if (data.instructional_materials && Array.isArray(data.instructional_materials) && data.instructional_materials.length > 0) {
+        html += `<h4><i class="fas fa-box me-2"></i>Instructional Materials</h4>`;
+        html += `<table class="lesson-table">
+            <thead><tr><th>Material</th><th>Quantity</th><th>Purpose</th></tr></thead>
+            <tbody>`;
+        data.instructional_materials.forEach(mat => {
+            html += `<tr>
+                <td><strong>${mat.material || 'N/A'}</strong></td>
+                <td>${mat.quantity || 'N/A'}</td>
+                <td>${mat.purpose || 'N/A'}</td>
+            </tr>`;
+        });
+        html += `</tbody></table>`;
+    }
+
+    // ===== LESSON PRESENTATION =====
+    if (data.lesson_presentation && Array.isArray(data.lesson_presentation) && data.lesson_presentation.length > 0) {
+        html += `<h4><i class="fas fa-chalkboard-teacher me-2"></i>Lesson Presentation</h4>`;
+        data.lesson_presentation.forEach(step => {
+            html += `<div class="step-card">
+                <strong>${step.step || 'Step'}</strong>
+                <span class="duration">(${step.duration || 'N/A'})</span>
+                <div style="margin-top:5px;">${step.activity || 'N/A'}</div>
+            </div>`;
+        });
+    }
+
+    // ===== TEACHING METHODOLOGY =====
+    if (data.teaching_methodology) {
+        html += `<h4><i class="fas fa-users me-2"></i>Teaching Methodology</h4>`;
+        const tm = data.teaching_methodology;
+        html += `<div style="background:#f8fafc; padding:15px; border-radius:10px; margin-bottom:15px;">
+            <div><strong>Strategy:</strong> ${tm.strategy || 'N/A'}</div>
+            <div><strong>Student Activities:</strong> ${tm.student_activities || 'N/A'}</div>
+            <div><strong>Differentiation:</strong> ${tm.differentiation || 'N/A'}</div>
+        </div>`;
+    }
+
+    // ===== EVALUATION =====
+    if (data.evaluation && Array.isArray(data.evaluation) && data.evaluation.length > 0) {
+        html += `<h4><i class="fas fa-check-double me-2"></i>Evaluation</h4>`;
+        html += `<table class="lesson-table">
+            <thead><tr><th>Question</th><th>Answer</th><th>Marks</th></tr></thead>
+            <tbody>`;
+        data.evaluation.forEach(q => {
+            html += `<tr>
+                <td>${q.question || 'N/A'}</td>
+                <td><span style="color:#065f46; font-weight:500;">${q.answer || 'N/A'}</span></td>
+                <td>${q.marks || 'N/A'}</td>
+            </tr>`;
+        });
+        html += `</tbody></table>`;
+    }
+
+    // ===== SUMMARY =====
+    if (data.summary) {
+        html += `<h4><i class="fas fa-list-ul me-2"></i>Summary</h4>`;
+        html += `<table class="lesson-table">
+            <thead><tr><th>Key Concepts</th><th>Key Vocabulary</th></tr></thead>
+            <tbody><tr>
+                <td>${Array.isArray(data.summary.key_concepts) ? data.summary.key_concepts.join(', ') : 'N/A'}</td>
+                <td>${Array.isArray(data.summary.key_vocabulary) ? data.summary.key_vocabulary.join(', ') : 'N/A'}</td>
+            </tr></tbody>
+        </table>`;
+    }
+
+    // ===== ASSIGNMENT =====
+    if (data.assignment && Array.isArray(data.assignment) && data.assignment.length > 0) {
+        html += `<h4><i class="fas fa-pencil-alt me-2"></i>Assignment</h4>`;
+        html += `<div style="background:#f8fafc; padding:15px; border-radius:10px; margin-bottom:15px;">`;
+        data.assignment.forEach((q, i) => {
+            html += `<div>${i+1}. ${q}</div>`;
+        });
+        html += `</div>`;
+    }
+
+    // ===== ANSWER KEY =====
+    if (data.answer_key && Array.isArray(data.answer_key) && data.answer_key.length > 0) {
+        html += `<h4><i class="fas fa-key me-2"></i>Answer Key</h4>`;
+        html += `<div style="background:#eef2ff; padding:15px; border-radius:10px; margin-bottom:15px;">`;
+        data.answer_key.forEach((ans, i) => {
+            html += `<div><strong>${i+1}.</strong> ${ans}</div>`;
+        });
+        html += `</div>`;
+    }
+
+    // ===== TEACHER'S NOTES =====
+    if (data.teachers_notes) {
+        html += `<h4><i class="fas fa-sticky-note me-2"></i>Teacher's Notes</h4>`;
+        html += `<div style="background:#fef3c7; padding:15px; border-radius:10px; border-left:4px solid #f59e0b;">${data.teachers_notes}</div>`;
+    }
+
+    return html;
+}
+
+// ============================================
+// FORMAT DATE
+// ============================================
+
+function formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    try {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-NG', { day: '2-digit', month: 'short', year: 'numeric' });
+    } catch { return dateString; }
+}
+
+// ============================================
+// LOAD LESSONS
+// ============================================
+
+async function loadLessons() {
+    try {
+        const res = await fetch('/api/lessons/', {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        currentLessons = await res.json();
+        displayLessons();
+    } catch(e) {
+        console.error(e);
+        document.getElementById('lessonsList').innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4"><i class="fas fa-exclamation-triangle me-2"></i>Error loading lessons</td></tr>';
+    }
+}
+
+function displayLessons() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    let filtered = currentLessons;
+
+    if (searchTerm) {
+        filtered = currentLessons.filter(lesson =>
+            lesson.topic.toLowerCase().includes(searchTerm) ||
+            lesson.subject.toLowerCase().includes(searchTerm) ||
+            lesson.class_level.toLowerCase().includes(searchTerm)
+        );
+    }
+
+    const totalPages = Math.ceil(filtered.length / itemsPerPage);
+    const start = (currentPage - 1) * itemsPerPage;
+    const end = start + itemsPerPage;
+    const pageLessons = filtered.slice(start, end);
+
+    const tbody = document.getElementById('lessonsList');
+    if (pageLessons.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty-state">
+                    <i class="fas fa-book-open"></i>
+                    <h5>No lessons found</h5>
+                    <p class="text-muted">Generate your first lesson note to get started.</p>
+                    <a href="/teacher/generate-lesson" class="btn btn-primary mt-2">
+                        <i class="fas fa-plus me-2"></i>Generate Lesson
+                    </a>
+                </td>
+            </tr>
+        `;
+        document.getElementById('pagination').style.display = 'none';
+        return;
+    }
+
+    tbody.innerHTML = pageLessons.map((lesson, index) => `
+        <tr>
+            <td>${start + index + 1}</td>
+            <td><span class="badge-subject">${lesson.subject}</span></td>
+            <td><strong>${lesson.topic}</strong></td>
+            <td><span class="badge-class">${lesson.class_level}</span></td>
+            <td><span class="badge-term">${lesson.term}</span></td>
+            <td>${formatDate(lesson.created_at)}</td>
+            <td>
+                <button class="btn-view" onclick="viewLesson(${lesson.id})">
+                    <i class="fas fa-eye"></i> View
+                </button>
+                <button class="btn-delete" onclick="deleteLesson(${lesson.id})">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </td>
+        </tr>
+    `).join('');
+
+    if (totalPages > 1) {
+        document.getElementById('pagination').style.display = 'block';
+        let paginationHtml = '';
+        for (let i = 1; i <= totalPages; i++) {
+            paginationHtml += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+                <a class="page-link" href="#" onclick="goToPage(${i}); return false;">${i}</a>
+            </li>`;
+        }
+        document.getElementById('paginationList').innerHTML = paginationHtml;
+    } else {
+        document.getElementById('pagination').style.display = 'none';
+    }
+}
+
+function searchLessons() { currentPage = 1; displayLessons(); }
+function clearSearch() { document.getElementById('searchInput').value = ''; currentPage = 1; displayLessons(); }
+function goToPage(page) { currentPage = page; displayLessons(); }
+
+// ============================================
+// VIEW LESSON - UPDATED WITH JSON RENDERING
+// ============================================
+
+async function viewLesson(id) {
+    try {
+        const res = await fetch(`/api/lessons/${id}`, {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const lesson = await res.json();
+
+        let renderedContent = '';
+        const rawContent = lesson.lesson_note || '';
+
+        try {
+            // Try to parse as JSON
+            const jsonData = JSON.parse(rawContent);
+            renderedContent = renderLesson(jsonData);
+        } catch {
+            // If not JSON, treat as plain text/markdown
+            renderedContent = `<div class="lesson-detail">${rawContent.replace(/\n/g, '<br>')}</div>`;
+        }
+
+        document.getElementById('modalLessonContent').innerHTML = `
+            <div class="lesson-header">
+                <h4><i class="fas fa-book-open me-2"></i>${lesson.topic}</h4>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-primary"><i class="fas fa-book me-1"></i>${lesson.subject}</span>
+                    <span class="badge bg-success"><i class="fas fa-graduation-cap me-1"></i>${lesson.class_level}</span>
+                    <span class="badge bg-warning text-dark"><i class="fas fa-calendar me-1"></i>${lesson.term}</span>
+                    <span class="badge bg-secondary"><i class="fas fa-clock me-1"></i>${formatDate(lesson.created_at)}</span>
+                </div>
+            </div>
+            <hr>
+            ${renderedContent}
+        `;
+
+        window.currentLessonContent = lesson.lesson_note;
+        window.currentLessonId = lesson.id;
+        new bootstrap.Modal(document.getElementById('viewModal')).show();
+    } catch(e) {
+        alert('Error loading lesson');
+        console.error(e);
+    }
+}
+
+// ============================================
+// COPY & PRINT
+// ============================================
+
+function copyModalContent() {
+    if (window.currentLessonContent) {
+        navigator.clipboard.writeText(window.currentLessonContent);
+        alert('✅ Lesson copied to clipboard!');
+    }
+}
+
+function printModalContent() {
+    const content = document.getElementById('modalLessonContent');
+    if (content) {
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+            <html>
+                <head>
+                    <title>Lesson Note</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+                    <style>
+                        body { font-family: 'Segoe UI', Arial, sans-serif; padding: 40px; max-width: 1100px; margin: 0 auto; background: white; }
+                        .lesson-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+                        .lesson-table th { background: #4f46e5; color: white; padding: 8px 12px; text-align: left; }
+                        .lesson-table td { padding: 8px 12px; border-bottom: 1px solid #ddd; }
+                        .lesson-table tr:nth-child(even) { background: #f8fafc; }
+                        .step-card { background: #f8fafc; padding: 12px 16px; margin: 8px 0; border-left: 4px solid #4f46e5; border-radius: 6px; }
+                        .obj-badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 600; background: #dbeafe; color: #1e40af; }
+                        .lesson-header { background: #4f46e5; color: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+                        .lesson-header h4 { color: white; }
+                        .badge { padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; color: white; display: inline-block; margin-right: 5px; }
+                        .bg-primary { background: #4f46e5; }
+                        .bg-success { background: #22c55e; }
+                        .bg-warning { background: #f59e0b; }
+                        .bg-secondary { background: #6b7280; }
+                        .text-dark { color: #1a1a2e; }
+                        h4 { margin: 20px 0 10px 0; color: #1a1a2e; border-bottom: 2px solid #4f46e5; padding-bottom: 8px; }
+                        @media print { body { padding: 20px; } }
+                    </style>
+                </head>
+                <body>
+                    ${content.innerHTML}
+                    <script>
+                        window.onload = function() { window.print(); window.close(); }
+                    <\/script>
+                </body>
+            </html>
+        `);
+        printWindow.document.close();
+    }
+}
+
+// ============================================
+// DELETE LESSON
+// ============================================
+
+async function deleteLesson(id) {
+    if (confirm('Are you sure you want to delete this lesson? This action cannot be undone.')) {
+        try {
+            const res = await fetch(`/api/lessons/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            if (res.ok) {
+                alert('✅ Lesson deleted successfully');
+                loadLessons();
+            } else {
+                alert('❌ Failed to delete lesson');
+            }
+        } catch(e) {
+            alert('❌ Error deleting lesson');
+        }
+    }
+}
+
+// ============================================
+// SEARCH ON ENTER KEY
+// ============================================
+
+document.getElementById('searchInput').addEventListener('keyup', (e) => {
+    if (e.key === 'Enter') { searchLessons(); }
+});
+
+// ============================================
+// LOAD LESSONS ON PAGE LOAD
+// ============================================
+
+loadLessons();
+</script>
+</body>
+</html>

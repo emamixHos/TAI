@@ -1,0 +1,526 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAI Admin - Edit Teacher</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="/static/css/admin_dashboard.css" rel="stylesheet">
+    
+    <style>
+        .edit-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #e5e7eb;
+        }
+
+        .profile-picture-section {
+            text-align: center;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border: 2px dashed #d1d5db;
+            margin-bottom: 20px;
+        }
+
+        .profile-picture-section img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #4f46e5;
+        }
+
+        .profile-picture-section .placeholder {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #4f46e5;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 600;
+            margin: 0 auto;
+        }
+
+        .upload-btn-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .upload-btn-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+        }
+
+        .form-section h6 {
+            font-weight: 600;
+            color: #1a1a2e;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 20px;
+        }
+
+        .form-section h6 i {
+            color: #4f46e5;
+            margin-right: 8px;
+        }
+
+        .form-label {
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #374151;
+        }
+
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn-save {
+            background: #4f46e5;
+            color: white;
+            padding: 10px 35px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+        }
+
+        .btn-save:hover {
+            background: #4338ca;
+            color: white;
+        }
+
+        .btn-cancel {
+            background: #e5e7eb;
+            color: #374151;
+            padding: 10px 35px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .btn-cancel:hover {
+            background: #d1d5db;
+            color: #1a1a2e;
+        }
+
+        .form-text {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .required {
+            color: #ef4444;
+        }
+
+        @media (max-width: 768px) {
+            .edit-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="admin-top-nav">
+    <div class="logo">
+        <a href="/admin/dashboard">
+            <img src="/static/images/logo.png" alt="TAI Logo">
+        </a>
+    </div>
+    <div class="user-menu">
+        <span class="user-name"><i class="fas fa-user-circle me-1"></i> Admin</span>
+        <a href="/login" class="btn-logout" onclick="localStorage.removeItem('access_token'); window.location.href='/login'">Logout</a>
+    </div>
+</div>
+
+<div class="admin-wrapper">
+    <div class="admin-sidebar">
+        <div class="sidebar-header">
+            <h5 class="mb-0">Admin Panel</h5>
+            <small>Edo State TAI System</small>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="/admin/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a class="nav-link" href="/admin/teachers"><i class="fas fa-chalkboard-user"></i> All Teachers</a>
+            <a class="nav-link" href="/admin/register-teacher"><i class="fas fa-user-plus"></i> Register Teacher</a>
+            <a class="nav-link" href="/admin/schools"><i class="fas fa-school"></i> Schools</a>
+        </nav>
+    </div>
+    
+    <div class="admin-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-edit me-2"></i>Edit Teacher</h2>
+            <a href="/admin/teachers" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left me-1"></i> Back to Teachers
+            </a>
+        </div>
+        
+        <div class="edit-container" id="editContent">
+            <div class="text-center py-5">
+                <i class="fas fa-spinner fa-spin fa-2x text-primary"></i>
+                <p class="mt-2 text-muted">Loading teacher data...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ============================================
+// TAI Admin - Edit Teacher
+// ============================================
+
+var token = localStorage.getItem('access_token');
+if (!token) {
+    window.location.href = '/login';
+}
+
+var pathParts = window.location.pathname.split('/');
+var teacherId = pathParts[pathParts.length - 1];
+
+console.log('Edit teacher page loaded for ID:', teacherId);
+
+var selectedFile = null;
+
+async function loadTeacher() {
+    var container = document.getElementById('editContent');
+    
+    try {
+        console.log('Fetching teacher data for ID:', teacherId);
+        var res = await fetch('/api/admin/teachers/' + teacherId, {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        
+        console.log('Response status:', res.status);
+        var data = await res.json();
+        console.log('Teacher data:', data);
+        
+        if (data.success) {
+            renderForm(data);
+        } else {
+            container.innerHTML = '<div class="text-center py-5">' +
+                '<i class="fas fa-exclamation-triangle fa-3x text-danger"></i>' +
+                '<h4 class="mt-3 text-danger">Teacher Not Found</h4>' +
+                '<p class="text-muted">' + (data.detail || 'The teacher profile could not be found.') + '</p>' +
+                '<a href="/admin/teachers" class="btn btn-primary mt-3">' +
+                '<i class="fas fa-arrow-left me-2"></i>Back to Teachers</a>' +
+                '</div>';
+        }
+    } catch(e) {
+        console.error('Error loading teacher:', e);
+        container.innerHTML = '<div class="text-center py-5">' +
+            '<i class="fas fa-exclamation-triangle fa-3x text-danger"></i>' +
+            '<h4 class="mt-3 text-danger">Error Loading Profile</h4>' +
+            '<p class="text-muted">' + e.message + '</p>' +
+            '<a href="/admin/teachers" class="btn btn-primary mt-3">' +
+            '<i class="fas fa-arrow-left me-2"></i>Back to Teachers</a>' +
+            '</div>';
+    }
+}
+
+function renderForm(t) {
+    console.log('Rendering form with data:', t);
+    
+    function formatDateInput(dateStr) {
+        if (!dateStr) return '';
+        try {
+            var date = new Date(dateStr);
+            return date.toISOString().split('T')[0];
+        } catch {
+            return '';
+        }
+    }
+    
+    var initials = (t.first_name ? t.first_name[0] : '') + (t.surname ? t.surname[0] : '');
+    var hasProfilePic = t.profile_picture && t.profile_picture !== 'null' && t.profile_picture !== '';
+    
+    var html = '<form id="editForm" enctype="multipart/form-data">';
+    
+    // Profile Picture
+    html += '<div class="profile-picture-section">';
+    html += '<div id="avatarPreview">';
+    if (hasProfilePic) {
+        html += '<img src="' + t.profile_picture + '" alt="Profile Picture" id="profilePreview" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #4f46e5;">';
+    } else {
+        html += '<div class="placeholder">' + (initials || 'T') + '</div>';
+    }
+    html += '</div>';
+    html += '<div class="mt-3">';
+    html += '<div class="upload-btn-wrapper">';
+    html += '<button type="button" class="btn btn-outline-primary btn-sm"><i class="fas fa-camera me-1"></i> Upload Picture</button>';
+    html += '<input type="file" id="profilePicture" accept="image/*" onchange="previewImage(event)">';
+    html += '</div>';
+    html += '<small class="form-text d-block mt-1">Upload a profile picture (JPEG, PNG - Max 2MB)</small>';
+    html += '<button type="button" class="btn btn-outline-danger btn-sm mt-1" onclick="removeImage()"><i class="fas fa-trash me-1"></i> Remove Picture</button>';
+    html += '<input type="hidden" id="removePicture" name="remove_picture" value="false">';
+    html += '</div>';
+    html += '</div>';
+    
+    // Personal Information
+    html += '<div class="form-section">';
+    html += '<h6><i class="fas fa-user"></i>Personal Information</h6>';
+    html += '<div class="row g-3">';
+    html += '<div class="col-md-4"><label class="form-label">First Name <span class="required">*</span></label><input type="text" class="form-control" id="firstName" name="first_name" value="' + (t.first_name || '') + '" required></div>';
+    html += '<div class="col-md-4"><label class="form-label">Surname <span class="required">*</span></label><input type="text" class="form-control" id="surname" name="surname" value="' + (t.surname || '') + '" required></div>';
+    html += '<div class="col-md-4"><label class="form-label">Other Name</label><input type="text" class="form-control" id="otherName" name="other_name" value="' + (t.other_name || '') + '"></div>';
+    html += '<div class="col-md-3"><label class="form-label">Gender <span class="required">*</span></label><select class="form-select" id="gender" name="gender" required>';
+    html += '<option value="">Select</option>';
+    html += '<option value="male" ' + (t.gender === 'male' ? 'selected' : '') + '>Male</option>';
+    html += '<option value="female" ' + (t.gender === 'female' ? 'selected' : '') + '>Female</option>';
+    html += '</select></div>';
+    html += '<div class="col-md-3"><label class="form-label">Marital Status</label><select class="form-select" id="maritalStatus" name="marital_status">';
+    html += '<option value="">Select</option>';
+    html += '<option value="single" ' + (t.marital_status === 'single' ? 'selected' : '') + '>Single</option>';
+    html += '<option value="married" ' + (t.marital_status === 'married' ? 'selected' : '') + '>Married</option>';
+    html += '<option value="divorced" ' + (t.marital_status === 'divorced' ? 'selected' : '') + '>Divorced</option>';
+    html += '<option value="widowed" ' + (t.marital_status === 'widowed' ? 'selected' : '') + '>Widowed</option>';
+    html += '</select></div>';
+    html += '<div class="col-md-3"><label class="form-label">Date of Birth</label><input type="date" class="form-control" id="dateOfBirth" name="date_of_birth" value="' + formatDateInput(t.date_of_birth) + '"></div>';
+    html += '<div class="col-md-3"><label class="form-label">Phone <span class="required">*</span></label><input type="tel" class="form-control" id="phone" name="phone" value="' + (t.phone || '') + '" required></div>';
+    html += '<div class="col-12"><label class="form-label">Home Address</label><textarea class="form-control" id="homeAddress" name="home_address" rows="2">' + (t.home_address || '') + '</textarea></div>';
+    html += '</div></div>';
+    
+    // Employment Information
+    html += '<div class="form-section">';
+    html += '<h6><i class="fas fa-briefcase"></i>Employment Information</h6>';
+    html += '<div class="row g-3">';
+    html += '<div class="col-md-6"><label class="form-label">School</label><select class="form-select" id="schoolId" name="school_id"><option value="">Select School</option></select><input type="hidden" id="currentSchoolId" value="' + (t.school_id || '') + '"></div>';
+    html += '<div class="col-md-6"><label class="form-label">LGA <span class="required">*</span></label><select class="form-select" id="lga" name="lga" required>';
+    html += '<option value="">Select LGA</option>';
+    html += '<option value="Akoko-Edo" ' + (t.lga === 'Akoko-Edo' ? 'selected' : '') + '>Akoko-Edo</option>';
+    html += '<option value="Egor" ' + (t.lga === 'Egor' ? 'selected' : '') + '>Egor</option>';
+    html += '<option value="Esan Central" ' + (t.lga === 'Esan Central' ? 'selected' : '') + '>Esan Central</option>';
+    html += '<option value="Esan North-East" ' + (t.lga === 'Esan North-East' ? 'selected' : '') + '>Esan North-East</option>';
+    html += '<option value="Esan South-East" ' + (t.lga === 'Esan South-East' ? 'selected' : '') + '>Esan South-East</option>';
+    html += '<option value="Esan West" ' + (t.lga === 'Esan West' ? 'selected' : '') + '>Esan West</option>';
+    html += '<option value="Etsako Central" ' + (t.lga === 'Etsako Central' ? 'selected' : '') + '>Etsako Central</option>';
+    html += '<option value="Etsako East" ' + (t.lga === 'Etsako East' ? 'selected' : '') + '>Etsako East</option>';
+    html += '<option value="Etsako West" ' + (t.lga === 'Etsako West' ? 'selected' : '') + '>Etsako West</option>';
+    html += '<option value="Igueben" ' + (t.lga === 'Igueben' ? 'selected' : '') + '>Igueben</option>';
+    html += '<option value="Ikpoba-Okha" ' + (t.lga === 'Ikpoba-Okha' ? 'selected' : '') + '>Ikpoba-Okha</option>';
+    html += '<option value="Oredo" ' + (t.lga === 'Oredo' ? 'selected' : '') + '>Oredo</option>';
+    html += '<option value="Orhionmwon" ' + (t.lga === 'Orhionmwon' ? 'selected' : '') + '>Orhionmwon</option>';
+    html += '<option value="Ovia North-East" ' + (t.lga === 'Ovia North-East' ? 'selected' : '') + '>Ovia North-East</option>';
+    html += '<option value="Ovia South-West" ' + (t.lga === 'Ovia South-West' ? 'selected' : '') + '>Ovia South-West</option>';
+    html += '<option value="Owan East" ' + (t.lga === 'Owan East' ? 'selected' : '') + '>Owan East</option>';
+    html += '<option value="Owan West" ' + (t.lga === 'Owan West' ? 'selected' : '') + '>Owan West</option>';
+    html += '<option value="Uhunmwonde" ' + (t.lga === 'Uhunmwonde' ? 'selected' : '') + '>Uhunmwonde</option>';
+    html += '</select></div>';
+    html += '<div class="col-md-6"><label class="form-label">Employment Date</label><input type="date" class="form-control" id="employmentDate" name="employment_date" value="' + formatDateInput(t.employment_date) + '"></div>';
+    html += '<div class="col-md-6"><label class="form-label">Subjects Assigned</label><input type="text" class="form-control" id="subjects" name="subjects_assigned" value="' + (t.subjects_assigned && t.subjects_assigned.length > 0 ? t.subjects_assigned.join(', ') : '') + '" placeholder="e.g., Mathematics, English"></div>';
+    html += '<div class="col-md-6"><label class="form-label">Classes Assigned</label><input type="text" class="form-control" id="classes" name="classes_assigned" value="' + (t.classes_assigned && t.classes_assigned.length > 0 ? t.classes_assigned.join(', ') : '') + '" placeholder="e.g., JSS1, JSS2"></div>';
+    html += '</div></div>';
+    
+    // Account Status
+    html += '<div class="form-section">';
+    html += '<h6><i class="fas fa-shield-alt"></i>Account Status</h6>';
+    html += '<div class="row g-3">';
+    html += '<div class="col-md-6"><label class="form-label">Status</label><select class="form-select" id="isActive" name="is_active">';
+    html += '<option value="true" ' + (t.is_active ? 'selected' : '') + '>Active</option>';
+    html += '<option value="false" ' + (!t.is_active ? 'selected' : '') + '>Inactive</option>';
+    html += '</select></div>';
+    html += '<div class="col-md-6"><label class="form-label">Suspended</label><select class="form-select" id="isSuspended" name="is_suspended">';
+    html += '<option value="false" ' + (!t.is_suspended ? 'selected' : '') + '>No</option>';
+    html += '<option value="true" ' + (t.is_suspended ? 'selected' : '') + '>Yes</option>';
+    html += '</select></div>';
+    html += '</div></div>';
+    
+    // Buttons
+    html += '<div class="d-flex gap-2 mt-4">';
+    html += '<button type="submit" class="btn-save"><i class="fas fa-save me-1"></i> Save Changes</button>';
+    html += '<a href="/admin/teachers" class="btn-cancel"><i class="fas fa-times me-1"></i> Cancel</a>';
+    html += '</div>';
+    html += '<div id="formMessage" class="mt-3"></div>';
+    html += '</form>';
+    
+    document.getElementById('editContent').innerHTML = html;
+    
+    // Load schools for dropdown
+    loadSchools();
+    
+    // Add form submit handler
+    document.getElementById('editForm').addEventListener('submit', handleSubmit);
+}
+
+// ============================================
+// LOAD SCHOOLS
+// ============================================
+
+async function loadSchools() {
+    try {
+        var res = await fetch('/api/admin/schools', {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        var data = await res.json();
+        
+        if (data.success && data.schools) {
+            var select = document.getElementById('schoolId');
+            var currentSchoolId = document.getElementById('currentSchoolId').value;
+            
+            for (var i = 0; i < data.schools.length; i++) {
+                var school = data.schools[i];
+                var option = document.createElement('option');
+                option.value = school.id;
+                option.textContent = school.name;
+                if (school.id == currentSchoolId) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            }
+        }
+    } catch(e) {
+        console.error('Error loading schools:', e);
+    }
+}
+
+// ============================================
+// IMAGE PREVIEW
+// ============================================
+
+function previewImage(event) {
+    var file = event.target.files[0];
+    if (file) {
+        selectedFile = file;
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var preview = document.getElementById('avatarPreview');
+            preview.innerHTML = '<img src="' + e.target.result + '" alt="Profile Picture" id="profilePreview" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #4f46e5;">';
+        };
+        reader.readAsDataURL(file);
+        document.getElementById('removePicture').value = 'false';
+    }
+}
+
+function removeImage() {
+    selectedFile = null;
+    var preview = document.getElementById('avatarPreview');
+    var firstName = document.getElementById('firstName').value;
+    var surname = document.getElementById('surname').value;
+    var initials = (firstName ? firstName[0] : '') + (surname ? surname[0] : '');
+    preview.innerHTML = '<div class="placeholder">' + (initials || 'T') + '</div>';
+    document.getElementById('profilePicture').value = '';
+    document.getElementById('removePicture').value = 'true';
+}
+
+// ============================================
+// HANDLE FORM SUBMIT
+// ============================================
+
+async function handleSubmit(e) {
+    e.preventDefault();
+    
+    var form = document.getElementById('editForm');
+    var formData = new FormData(form);
+    var msgDiv = document.getElementById('formMessage');
+    
+    var data = {
+        first_name: formData.get('first_name'),
+        surname: formData.get('surname'),
+        other_name: formData.get('other_name') || null,
+        gender: formData.get('gender'),
+        marital_status: formData.get('marital_status') || null,
+        date_of_birth: formData.get('date_of_birth') || null,
+        phone: formData.get('phone'),
+        home_address: formData.get('home_address') || null,
+        school_id: parseInt(formData.get('school_id')) || null,
+        lga: formData.get('lga'),
+        employment_date: formData.get('employment_date') || null,
+        subjects_assigned: formData.get('subjects_assigned') ? 
+            formData.get('subjects_assigned').split(',').map(function(s) { return s.trim(); }).filter(function(s) { return s; }) : [],
+        classes_assigned: formData.get('classes_assigned') ? 
+            formData.get('classes_assigned').split(',').map(function(s) { return s.trim(); }).filter(function(s) { return s; }) : [],
+        is_active: formData.get('is_active') === 'true',
+        is_suspended: formData.get('is_suspended') === 'true',
+        remove_picture: formData.get('remove_picture') === 'true'
+    };
+    
+    console.log('Sending update data:', data);
+    
+    var submitBtn = form.querySelector('.btn-save');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Saving...';
+    msgDiv.innerHTML = '';
+    
+    try {
+        // If there's a file, upload it first
+        if (selectedFile) {
+            var fileFormData = new FormData();
+            fileFormData.append('file', selectedFile);
+            
+            var uploadRes = await fetch('/api/admin/teachers/' + teacherId + '/upload-picture', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token },
+                body: fileFormData
+            });
+            
+            var uploadData = await uploadRes.json();
+            if (uploadData.success) {
+                data.profile_picture = uploadData.picture_url;
+            }
+        } else if (data.remove_picture) {
+            data.profile_picture = null;
+        }
+        
+        // Update teacher profile
+        var updateRes = await fetch('/api/admin/teachers/' + teacherId, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify(data)
+        });
+        
+        var result = await updateRes.json();
+        console.log('Update response:', result);
+        
+        if (result.success) {
+            msgDiv.innerHTML = '<div class="alert alert-success">✅ ' + (result.message || 'Teacher updated successfully!') + '</div>';
+            setTimeout(function() {
+                window.location.href = '/admin/teacher-profile/' + teacherId;
+            }, 1500);
+        } else {
+            msgDiv.innerHTML = '<div class="alert alert-danger">❌ ' + (result.detail || 'Failed to update teacher') + '</div>';
+        }
+    } catch(e) {
+        console.error('Error:', e);
+        msgDiv.innerHTML = '<div class="alert alert-danger">❌ Error: ' + e.message + '</div>';
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Save Changes';
+    }
+}
+
+// ============================================
+// LOAD ON PAGE LOAD
+// ============================================
+
+loadTeacher();
+</script>
+</body>
+</html>

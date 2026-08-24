@@ -1,0 +1,159 @@
+/* ============================================
+   TAI - Admin Register Teacher Styles
+   ============================================ */
+
+/* Form Card */
+.form-card {
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+    margin-top: 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* Form Sections */
+.form-section {
+    border-bottom: 1px solid #e9ecef;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.form-section h5 {
+    color: #1e3a5f;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.1);
+}
+
+/* Labels */
+label {
+    font-weight: 500;
+    margin-bottom: 5px;
+    display: block;
+    font-size: 13px;
+    color: #495057;
+}
+
+.required:after {
+    content: " *";
+    color: red;
+}
+
+/* Buttons */
+.btn-primary {
+    background: #3498db;
+    color: white;
+    padding: 8px 20px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn-primary:hover {
+    background: #2980b9;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+    padding: 8px 20px;
+    border-radius: 5px;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 14px;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+    color: white;
+}
+
+/* Alerts */
+.alert {
+    padding: 10px 15px;
+    border-radius: 5px;
+    margin-top: 15px;
+}
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-danger {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* Grid */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -10px;
+}
+
+.col-md-3 {
+    width: 25%;
+    padding: 0 10px;
+    box-sizing: border-box;
+}
+
+.col-md-4 {
+    width: 33.33%;
+    padding: 0 10px;
+    box-sizing: border-box;
+}
+
+.col-md-6 {
+    width: 50%;
+    padding: 0 10px;
+    box-sizing: border-box;
+}
+
+.col-12 {
+    width: 100%;
+    padding: 0 10px;
+    box-sizing: border-box;
+}
+
+.mb-3 {
+    margin-bottom: 15px;
+}
+
+.mt-3 {
+    margin-top: 15px;
+}
+
+.mt-4 {
+    margin-top: 20px;
+}
+
+.text-center {
+    text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .col-md-3, .col-md-4, .col-md-6 {
+        width: 100%;
+    }
+}

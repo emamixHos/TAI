@@ -1,0 +1,50 @@
+/* ============================================
+   TAI - Admin Panel Styles
+   ============================================ */
+
+/* Logout Button */
+.btn-logout {
+    background: #dc3545;
+    color: white;
+    padding: 6px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.btn-logout:hover {
+    background: #c82333;
+    color: white;
+}
+
+/* Mobile Menu Button */
+.btn-menu-mobile {
+    display: none;
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    cursor: pointer;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .btn-menu-mobile {
+        display: inline-block;
+    }
+    .admin-sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s;
+        z-index: 999;
+    }
+    .admin-sidebar.show {
+        transform: translateX(0);
+    }
+    .admin-content {
+        margin-left: 0;
+    }
+}
+
+/* Rest of your existing CSS below... */

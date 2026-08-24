@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TAI - Teaching Assistant Interface | ERP for Edo State Teachers</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Custom CSS -->
+    <link href="/static/css/style.css" rel="stylesheet" />
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="/static/images/logo.png" alt="TAI Logo">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#testimonials">Testimonials</a></li>
+                    <li class="nav-item">
+                        <a class="btn-login" href="/login">
+                            <i class="fas fa-sign-in-alt me-1"></i>Login
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Video Background -->
+    <section id="home" class="hero">
+        <video autoplay muted loop playsinline id="bgVideo">
+            <source src="/static/videos/background.mp4" type="video/mp4">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="container hero-content">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h1 class="display-3 fw-bold mb-4">Teaching Assistant Interface</h1>
+                    <p class="lead mb-4">Enterprise Resource Planning system designed specifically for Edo State secondary school teachers. Automate lesson planning, assessment, attendance, and communication.</p>
+                    <div class="d-flex gap-3">
+                        <a href="/login" class="btn-primary-custom">Login to Dashboard</a>
+                        <a href="#features" class="btn-outline-custom">Explore Features</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-3 col-6">
+                    <div class="stat-number">1,500+</div>
+                    <div class="stat-label">Lessons Generated</div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-number">500+</div>
+                    <div class="stat-label">Active Teachers</div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-number">5,000+</div>
+                    <div class="stat-label">Questions Created</div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">EdoBEST Compliant</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container py-5">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold mb-3">Complete ERP for Teachers</h2>
+                <p class="lead text-muted">Everything you need in one platform</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-file-alt"></i></div>
+                        <h4>Lesson Notes</h4>
+                        <p>Generate EdoBEST-compliant lesson notes with AI. Includes objectives, materials, step-by-step presentation, evaluation, and assignment.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-database"></i></div>
+                        <h4>Question Bank</h4>
+                        <p>Create and manage 30+ questions with answers. Multiple choice, fill-in-blanks, and short answer formats.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-clock"></i></div>
+                        <h4>Attendance</h4>
+                        <p>Clock in/out, track breaks, and generate monthly attendance reports. Monitor teacher punctuality.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-envelope"></i></div>
+                        <h4>Internal Memos</h4>
+                        <p>Send official memos and announcements to teachers. Read receipts and priority levels.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
+                        <h4>Analytics</h4>
+                        <p>View lesson statistics, attendance rates, and performance metrics. Data-driven insights.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                        <h4>Role-Based Access</h4>
+                        <p>Secure authentication with JWT. Admin and Teacher roles with appropriate permissions.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="testimonials">
+        <div class="container py-5">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold mb-3">Trusted by Educators</h2>
+                <p class="lead text-muted">What teachers are saying about TAI</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"TAI has transformed my lesson planning. I save over 10 hours each week. The AI-generated notes are excellent and culturally relevant."</p>
+                        <div class="testimonial-author">
+                            <div class="testimonial-avatar">MA</div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">Mrs. Adebayo Mary</h6>
+                                <small class="text-muted">Mathematics Teacher, Benin City</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"The question bank feature is incredible. I can generate 30 exam questions in seconds. My students love the variety."</p>
+                        <div class="testimonial-author">
+                            <div class="testimonial-avatar">OP</div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">Mr. Okon Peter</h6>
+                                <small class="text-muted">Science Teacher, Egor</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"Attendance tracking is so easy now. I can see my monthly summary and clock in/out in seconds. The reports are very helpful."</p>
+                        <div class="testimonial-author">
+                            <div class="testimonial-avatar">EG</div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">Mrs. Eze Grace</h6>
+                                <small class="text-muted">English Teacher, Oredo</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h2 class="display-5 fw-bold mb-4">Ready to streamline your teaching workflow?</h2>
+                    <p class="lead mb-4 opacity-90">Join hundreds of teachers using TAI to save time and improve efficiency.</p>
+                    <a href="/login" class="btn-primary-custom">Login to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="mb-3">TAI</h5>
+                    <p class="text-white-50">Teaching Assistant Interface - AI-Powered ERP for Edo State Secondary School Teachers</p>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h6>Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#testimonials">Testimonials</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6>Contact</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-envelope me-2"></i> support@tai.com</li>
+                        <li><i class="fas fa-phone me-2"></i> +234 123 456 7890</li>
+                        <li><i class="fas fa-map-marker-alt me-2"></i> Benin City, Edo State</li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6>Edo State</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#">Ministry of Education</a></li>
+                        <li><a href="#">EdoBEST Program</a></li>
+                        <li><a href="#">Teacher Resources</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="bg-white-50" />
+            <div class="text-center">
+                <small>&copy; 2026 TAI - Teaching Assistant Interface. All rights reserved. Edo State Ministry of Education.</small>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

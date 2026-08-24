@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAI Teacher – Attendance</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ============================================
+           LAYOUT (same as dashboard)
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7fc;
+        }
+
+        .teacher-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #2c3e50, #1a252f);
+            padding: 0 25px;
+            height: 65px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        .teacher-nav .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .teacher-nav .logo img {
+            height: 40px;
+            width: auto;
+            filter: brightness(0) invert(1);
+        }
+        .teacher-nav .logo span {
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            color: #fff;
+        }
+        .user-info i {
+            font-size: 1.3rem;
+        }
+        .user-info .btn-logout {
+            background: #e74c3c;
+            border: none;
+            color: #fff;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+        .user-info .btn-logout:hover {
+            background: #c0392b;
+            transform: scale(1.02);
+        }
+
+        .teacher-wrapper {
+            display: flex;
+            min-height: calc(100vh - 65px);
+        }
+        .teacher-sidebar {
+            width: 250px;
+            background: #ffffff;
+            padding: 25px 0;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+        .teacher-sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 25px;
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.2s;
+            border-left: 4px solid transparent;
+            margin: 4px 0;
+        }
+        .teacher-sidebar a i {
+            width: 22px;
+            font-size: 1.1rem;
+            color: #7f8c8d;
+        }
+        .teacher-sidebar a:hover {
+            background: #f0f4f8;
+            border-left-color: #3498db;
+        }
+        .teacher-sidebar a.active {
+            background: #eaf4fe;
+            border-left-color: #3498db;
+            color: #1a252f;
+            font-weight: 600;
+        }
+        .teacher-sidebar a.active i {
+            color: #3498db;
+        }
+
+        .teacher-content {
+            flex: 1;
+            padding: 30px 35px;
+            background: #f4f7fc;
+        }
+        .teacher-content h2 {
+            font-weight: 700;
+            color: #1a252f;
+            margin-bottom: 5px;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+        }
+
+        /* ============================================
+           RESPONSIVE LAYOUT
+           ============================================ */
+        @media (max-width: 768px) {
+            .teacher-sidebar {
+                width: 200px;
+                position: fixed;
+                left: -220px;
+                top: 65px;
+                bottom: 0;
+                transition: 0.3s;
+                z-index: 1000;
+                box-shadow: 2px 0 12px rgba(0,0,0,0.1);
+            }
+            .teacher-sidebar.show {
+                left: 0;
+            }
+            .teacher-content {
+                padding: 20px 15px;
+            }
+            .teacher-nav .logo span {
+                font-size: 1rem;
+            }
+            .mobile-menu-btn {
+                display: inline-block !important;
+                background: none;
+                border: none;
+                color: #1a252f;
+                font-size: 1.5rem;
+                margin-bottom: 15px;
+            }
+        }
+
+        /* ============================================
+           ATTENDANCE PAGE SPECIFIC STYLES
+           ============================================ */
+
+        .attendance-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 25px 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid #eef2f7;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .time-display {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #1a252f;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            line-height: 1.2;
+        }
+        .date-display {
+            font-size: 1.1rem;
+            color: #5d6d7e;
+            margin-bottom: 15px;
+        }
+
+        .status-present {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 4px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .status-late {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 4px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .status-absent {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 4px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .btn-clock-in {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            border: none;
+            color: #fff;
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: 0.3s;
+            margin: 0 5px;
+        }
+        .btn-clock-in:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 16px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-clock-out {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            border: none;
+            color: #fff;
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: 0.3s;
+            margin: 0 5px;
+        }
+        .btn-clock-out:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 16px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-break {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            border: none;
+            color: #fff;
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: 0.3s;
+            margin: 0 5px;
+        }
+        .btn-break:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 16px rgba(243, 156, 18, 0.3);
+        }
+
+        .today-info {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid #eef2f7;
+            margin-bottom: 25px;
+        }
+        .today-info h4 {
+            font-weight: 700;
+            color: #1a252f;
+            margin-bottom: 12px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid #eef2f7;
+            text-align: center;
+            transition: 0.25s;
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        .stat-card .stat-number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #1a252f;
+            line-height: 1.2;
+        }
+        .stat-card .stat-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .history-table {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+        }
+        .history-table .table {
+            margin-bottom: 0;
+        }
+        .history-table .table thead {
+            background: #f8fafc;
+        }
+        .history-table .table th {
+            padding: 12px 16px;
+            font-weight: 600;
+            color: #6b7280;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .history-table .table td {
+            padding: 12px 16px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .history-table .table tr:hover {
+            background: #f8fafc;
+        }
+        .history-table .table tr:last-child td {
+            border-bottom: none;
+        }
+
+        @media (max-width: 768px) {
+            .time-display {
+                font-size: 2.5rem;
+            }
+            .attendance-card {
+                padding: 20px;
+            }
+            .btn-clock-in, .btn-clock-out, .btn-break {
+                padding: 8px 20px;
+                font-size: 0.9rem;
+                margin: 3px;
+            }
+            .history-table .table {
+                font-size: 0.8rem;
+            }
+            .history-table .table th,
+            .history-table .table td {
+                padding: 6px 8px;
+            }
+            .today-info .row {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== TOP NAVIGATION ===== -->
+<div class="teacher-nav">
+    <div class="logo">
+        <img src="/static/images/logo.png" alt="TAI Logo">
+        <span>TAI Teacher</span>
+    </div>
+    <div class="user-info">
+        <span><i class="fas fa-user-circle"></i> <span id="userName">Teacher</span></span>
+        <a href="/login" class="btn-logout" onclick="localStorage.removeItem('access_token')">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </div>
+</div>
+
+<!-- ===== MAIN WRAPPER ===== -->
+<div class="teacher-wrapper">
+
+    <!-- ===== SIDEBAR ===== -->
+    <div class="teacher-sidebar" id="teacherSidebar">
+        <a href="/teacher/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="/teacher/generate-lesson"><i class="fas fa-magic"></i> Generate Lesson</a>
+        <a href="/teacher/lessons"><i class="fas fa-book"></i> My Lessons</a>
+        <a href="/teacher/questions"><i class="fas fa-question-circle"></i> Question Bank</a>
+        <a href="/teacher/attendance" class="active"><i class="fas fa-clock"></i> Attendance</a>
+        <a href="/teacher/messages"><i class="fas fa-envelope"></i> Messages</a>
+        <a href="/teacher/profile"><i class="fas fa-user"></i> My Profile</a>
+    </div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="teacher-content">
+
+        <!-- Mobile menu toggle -->
+        <button class="mobile-menu-btn" onclick="document.getElementById('teacherSidebar').classList.toggle('show')">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <h2 class="mb-4"><i class="fas fa-clock me-2"></i>Attendance</h2>
+
+        <!-- Clock In/Out Card -->
+        <div class="attendance-card">
+            <div class="time-display" id="currentTime">--:--:--</div>
+            <div class="date-display" id="currentDate"></div>
+
+            <div id="attendanceStatus">
+                <!-- Loaded dynamically -->
+            </div>
+
+            <div id="actionButtons">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+
+        <!-- Today's Record -->
+        <div class="today-info" id="todayRecord" style="display: none;">
+            <h4><i class="fas fa-calendar-day me-2"></i>Today's Record</h4>
+            <div id="todayDetails"></div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="row g-4 mb-5" id="statsRow">
+            <!-- Loaded dynamically -->
+        </div>
+
+        <!-- History Section -->
+        <h4 class="mb-3"><i class="fas fa-history me-2"></i>Attendance History</h4>
+        <div class="history-table">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Clock In</th>
+                        <th>Clock Out</th>
+                        <th>Break Start</th>
+                        <th>Break End</th>
+                        <th>Total Hours</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="historyList">
+                    <tr><td colspan="7" class="text-center py-4">Loading history...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const token = localStorage.getItem('access_token');
+    if (!token) {
+        window.location.href = '/login';
+    }
+
+    const userName = localStorage.getItem('user_name');
+    if (userName) {
+        document.getElementById('userName').innerText = userName;
+    }
+
+    let currentAttendance = null;
+    let breakStatus = false;
+
+    // Update current time
+    function updateTime() {
+        const now = new Date();
+        document.getElementById('currentTime').innerText = now.toLocaleTimeString('en-NG');
+        document.getElementById('currentDate').innerText = now.toLocaleDateString('en-NG', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // Load today's attendance
+    async function loadTodayAttendance() {
+        try {
+            const res = await fetch('/api/attendance/today', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+
+            if (res.status === 404) {
+                // No attendance record for today
+                currentAttendance = null;
+                displayNoAttendance();
+                return;
+            }
+
+            currentAttendance = await res.json();
+            displayAttendance(currentAttendance);
+        } catch(e) {
+            console.error(e);
+            displayNoAttendance();
+        }
+    }
+
+    function displayNoAttendance() {
+        document.getElementById('attendanceStatus').innerHTML = `
+            <div class="mb-3">
+                <span class="status-absent">Not Clocked In</span>
+            </div>
+        `;
+        document.getElementById('actionButtons').innerHTML = `
+            <button class="btn-clock-in" onclick="clockIn()">
+                <i class="fas fa-sign-in-alt me-2"></i>Clock In
+            </button>
+        `;
+        document.getElementById('todayRecord').style.display = 'none';
+    }
+
+    function displayAttendance(attendance) {
+        const statusClass = attendance.status === 'present' ? 'status-present' :
+                           (attendance.status === 'late' ? 'status-late' : 'status-absent');
+        const statusText = attendance.status === 'present' ? 'Present' :
+                          (attendance.status === 'late' ? 'Late' : 'Absent');
+
+        document.getElementById('attendanceStatus').innerHTML = `
+            <div class="mb-3">
+                <span class="${statusClass}">${statusText}</span>
+            </div>
+        `;
+
+        // Show action buttons based on clock in/out status
+        let buttonsHtml = '';
+
+        if (!attendance.clock_out) {
+            buttonsHtml += `<button class="btn-clock-out" onclick="clockOut()">
+                <i class="fas fa-sign-out-alt me-2"></i>Clock Out
+            </button>`;
+
+            if (!attendance.break_start || (attendance.break_start && attendance.break_end)) {
+                buttonsHtml += `<button class="btn-break" onclick="startBreak()">
+                    <i class="fas fa-coffee me-2"></i>Take Break
+                </button>`;
+            } else if (attendance.break_start && !attendance.break_end) {
+                buttonsHtml += `<button class="btn-break" onclick="endBreak()">
+                    <i class="fas fa-check-circle me-2"></i>End Break
+                </button>`;
+                breakStatus = true;
+            }
+        } else {
+            buttonsHtml = `<button class="btn-clock-in" onclick="clockIn()">
+                <i class="fas fa-sign-in-alt me-2"></i>Clock In (New Day)
+            </button>`;
+        }
+
+        document.getElementById('actionButtons').innerHTML = buttonsHtml;
+
+        // Show today's record
+        document.getElementById('todayRecord').style.display = 'block';
+        document.getElementById('todayDetails').innerHTML = `
+            <div class="row">
+                <div class="col-md-3">
+                    <strong>Clock In:</strong> ${new Date(attendance.clock_in).toLocaleTimeString()}
+                </div>
+                <div class="col-md-3">
+                    <strong>Clock Out:</strong> ${attendance.clock_out ? new Date(attendance.clock_out).toLocaleTimeString() : 'Not yet'}
+                </div>
+                <div class="col-md-3">
+                    <strong>Break:</strong> ${attendance.break_start ? new Date(attendance.break_start).toLocaleTimeString() : 'Not started'}
+                    ${attendance.break_end ? ` - ${new Date(attendance.break_end).toLocaleTimeString()}` : ''}
+                </div>
+                <div class="col-md-3">
+                    <strong>Total Hours:</strong> ${attendance.total_hours || 'Calculating...'}
+                </div>
+            </div>
+        `;
+    }
+
+    async function clockIn() {
+        try {
+            const res = await fetch('/api/attendance/clock-in', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                alert('Clocked in successfully!');
+                loadTodayAttendance();
+                loadStats();
+                loadHistory();
+            } else {
+                alert(data.detail || 'Failed to clock in');
+            }
+        } catch(e) {
+            alert('Error clocking in');
+        }
+    }
+
+    async function clockOut() {
+        try {
+            const res = await fetch('/api/attendance/clock-out', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                alert(`Clocked out successfully!\nTotal hours: ${data.total_hours}`);
+                loadTodayAttendance();
+                loadStats();
+                loadHistory();
+            } else {
+                alert(data.detail || 'Failed to clock out');
+            }
+        } catch(e) {
+            alert('Error clocking out');
+        }
+    }
+
+    async function startBreak() {
+        try {
+            const res = await fetch('/api/attendance/break', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify({ action: 'start' })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                alert('Break started!');
+                loadTodayAttendance();
+            } else {
+                alert(data.detail || 'Failed to start break');
+            }
+        } catch(e) {
+            alert('Error starting break');
+        }
+    }
+
+    async function endBreak() {
+        try {
+            const res = await fetch('/api/attendance/break', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify({ action: 'end' })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                alert('Break ended!');
+                loadTodayAttendance();
+            } else {
+                alert(data.detail || 'Failed to end break');
+            }
+        } catch(e) {
+            alert('Error ending break');
+        }
+    }
+
+    async function loadStats() {
+        try {
+            const res = await fetch('/api/attendance/summary', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                document.getElementById('statsRow').innerHTML = `
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-number">${data.summary.total_days}</div>
+                            <div class="stat-label">Total Days</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-number">${data.summary.present_days}</div>
+                            <div class="stat-label">Present</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-number">${data.summary.attendance_rate}%</div>
+                            <div class="stat-label">Attendance Rate</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-number">${data.summary.total_hours}</div>
+                            <div class="stat-label">Total Hours</div>
+                        </div>
+                    </div>
+                `;
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    async function loadHistory() {
+        try {
+            const res = await fetch('/api/attendance/history?limit=30', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json();
+
+            const tbody = document.getElementById('historyList');
+            if (!data.history || data.history.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4">No attendance records found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.history.map(record => `
+                <tr>
+                    <td>${record.date}</td>
+                    <td>${record.clock_in || '-'}</td>
+                    <td>${record.clock_out || '-'}</td>
+                    <td>${record.break_start || '-'}</td>
+                    <td>${record.break_end || '-'}</td>
+                    <td>${record.total_hours || '-'}</td>
+                    <td><span class="status-present">${record.status}</span></td>
+                </tr>
+            `).join('');
+        } catch(e) {
+            console.error(e);
+            document.getElementById('historyList').innerHTML = '<tr><td colspan="7" class="text-center text-danger">Error loading history</td></tr>';
+        }
+    }
+
+    loadTodayAttendance();
+    loadStats();
+    loadHistory();
+</script>
+</body>
+</html>

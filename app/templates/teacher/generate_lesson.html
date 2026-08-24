@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAI Teacher – Generate Lesson</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ===== LAYOUT CSS (same as dashboard) ===== */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7fc; }
+
+        .teacher-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #2c3e50, #1a252f);
+            padding: 0 25px;
+            height: 65px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        .teacher-nav .logo { display: flex; align-items: center; gap: 12px; }
+        .teacher-nav .logo img { height: 40px; width: auto; filter: brightness(0) invert(1); }
+        .teacher-nav .logo span { color: #fff; font-size: 1.4rem; font-weight: 700; }
+        .user-info { display: flex; align-items: center; gap: 18px; color: #fff; }
+        .user-info .btn-logout {
+            background: #e74c3c; border: none; color: #fff; padding: 6px 18px;
+            border-radius: 30px; font-size: 0.85rem; font-weight: 600; transition: 0.3s; text-decoration: none;
+        }
+        .user-info .btn-logout:hover { background: #c0392b; transform: scale(1.02); }
+
+        .teacher-wrapper { display: flex; min-height: calc(100vh - 65px); }
+        .teacher-sidebar {
+            width: 250px; background: #ffffff; padding: 25px 0;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.05); flex-shrink: 0;
+        }
+        .teacher-sidebar a {
+            display: flex; align-items: center; gap: 14px; padding: 12px 25px;
+            color: #2c3e50; text-decoration: none; font-weight: 500;
+            border-left: 4px solid transparent; transition: 0.2s;
+        }
+        .teacher-sidebar a i { width: 22px; color: #7f8c8d; }
+        .teacher-sidebar a:hover { background: #f0f4f8; border-left-color: #3498db; }
+        .teacher-sidebar a.active { background: #eaf4fe; border-left-color: #3498db; color: #1a252f; font-weight: 600; }
+        .teacher-sidebar a.active i { color: #3498db; }
+
+        .teacher-content { flex: 1; padding: 30px 35px; background: #f4f7fc; }
+        .teacher-content h2 { font-weight: 700; color: #1a252f; }
+
+        .mobile-menu-btn { display: none; }
+
+        @media (max-width: 768px) {
+            .teacher-sidebar { width: 200px; position: fixed; left: -220px; top: 65px; bottom: 0; transition: 0.3s; z-index: 1000; }
+            .teacher-sidebar.show { left: 0; }
+            .teacher-content { padding: 20px 15px; }
+            .mobile-menu-btn { display: inline-block !important; background: none; border: none; color: #1a252f; font-size: 1.5rem; margin-bottom: 15px; }
+        }
+
+        /* ============================================
+           LESSON RESULT STYLES
+           ============================================ */
+
+        .lesson-result-container {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid #eef2f7;
+            margin-top: 20px;
+        }
+
+        .lesson-result-container h3 {
+            color: #1a252f;
+            font-weight: 700;
+            border-bottom: 3px solid #4f46e5;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .lesson-result-container h4 {
+            color: #2c3e50;
+            font-weight: 600;
+            margin: 20px 0 12px 0;
+            padding: 8px 12px;
+            background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+            border-radius: 8px;
+        }
+        .lesson-result-container h4 i {
+            margin-right: 8px;
+            color: #4f46e5;
+        }
+
+        /* ===== TABLES ===== */
+        .lesson-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .lesson-table thead th {
+            background: linear-gradient(135deg, #4f46e5, #6d28d9);
+            color: white;
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .lesson-table tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: top;
+        }
+        .lesson-table tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+        .lesson-table tbody tr:hover {
+            background: #eef2ff;
+        }
+        .lesson-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ===== OBJECTIVES BADGES ===== */
+        .obj-badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .obj-badge.explain { background: #dbeafe; color: #1e40af; }
+        .obj-badge.describe { background: #d1fae5; color: #065f46; }
+        .obj-badge.identify { background: #fef3c7; color: #92400e; }
+        .obj-badge.apply { background: #fce7f3; color: #9d174d; }
+        .obj-badge.analyze { background: #ede9fe; color: #5b21b6; }
+
+        /* ===== STEP CARDS ===== */
+        .step-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-left: 4px solid #4f46e5;
+            transition: 0.2s;
+        }
+        .step-card:hover {
+            background: #eef2ff;
+            transform: translateX(4px);
+        }
+        .step-card strong {
+            color: #1a252f;
+        }
+        .step-card .duration {
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+
+        /* ===== PRINT STYLES ===== */
+        @media print {
+            .teacher-nav, .teacher-sidebar, .mobile-menu-btn, .no-print {
+                display: none !important;
+            }
+            .teacher-content { margin-left: 0 !important; padding: 20px !important; }
+            .lesson-result-container { box-shadow: none !important; border: 1px solid #ddd !important; }
+            .lesson-table thead th { background: #333 !important; }
+            .step-card { border-left-color: #333 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== TOP NAVIGATION ===== -->
+<div class="teacher-nav">
+    <div class="logo">
+        <img src="/static/images/logo.png" alt="TAI Logo">
+        <span>TAI Teacher</span>
+    </div>
+    <div class="user-info">
+        <span><i class="fas fa-user-circle"></i> <span id="userName">Teacher</span></span>
+        <a href="/login" class="btn-logout" onclick="localStorage.removeItem('access_token')">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </div>
+</div>
+
+<!-- ===== MAIN WRAPPER ===== -->
+<div class="teacher-wrapper">
+
+    <!-- ===== SIDEBAR ===== -->
+    <div class="teacher-sidebar" id="teacherSidebar">
+        <a href="/teacher/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="/teacher/generate-lesson" class="active"><i class="fas fa-magic"></i> Generate Lesson</a>
+        <a href="/teacher/lessons"><i class="fas fa-book"></i> My Lessons</a>
+        <a href="/teacher/questions"><i class="fas fa-question-circle"></i> Question Bank</a>
+        <a href="/teacher/attendance"><i class="fas fa-clock"></i> Attendance</a>
+        <a href="/teacher/messages"><i class="fas fa-envelope"></i> Messages</a>
+        <a href="/teacher/profile"><i class="fas fa-user"></i> My Profile</a>
+    </div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="teacher-content">
+
+        <button class="mobile-menu-btn" onclick="document.getElementById('teacherSidebar').classList.toggle('show')">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <h2><i class="fas fa-magic me-2"></i>Generate Lesson Note</h2>
+
+        <!-- Form Card -->
+        <div class="form-card">
+            <form id="lessonForm">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Class Level</label>
+                        <select id="class_level" class="form-select" required>
+                            <option value="JSS1">JSS 1</option>
+                            <option value="JSS2">JSS 2</option>
+                            <option value="JSS3">JSS 3</option>
+                            <option value="SS1">SS 1</option>
+                            <option value="SS2">SS 2</option>
+                            <option value="SS3">SS 3</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Subject</label>
+                        <select id="subject" class="form-select" required>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="English">English</option>
+                            <option value="Physics">Physics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="Biology">Biology</option>
+                            <option value="Basic Science">Basic Science</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Term</label>
+                        <select id="term" class="form-select" required>
+                            <option value="First Term">First Term</option>
+                            <option value="Second Term">Second Term</option>
+                            <option value="Third Term">Third Term</option>
+                        </select>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label class="form-label">Topic</label>
+                        <input type="text" id="topic" class="form-control" required placeholder="e.g., Algebraic Expressions, Static Electricity">
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label class="form-label">Additional Instructions (Optional)</label>
+                        <textarea id="additional_notes" class="form-control" rows="3" placeholder="e.g., Include examples from Benin City market, focus on practical applications..."></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="generateBtn">
+                    <i class="fas fa-magic me-2"></i>Generate Lesson
+                </button>
+            </form>
+
+            <!-- Loading Spinner -->
+            <div id="loading" class="text-center mt-4" style="display: none;">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-2">AI is generating your lesson note...</p>
+                <small class="text-muted">This may take a few seconds</small>
+            </div>
+
+            <!-- Result -->
+            <div id="result" class="mt-4" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5><i class="fas fa-check-circle text-success me-2"></i>Generated Lesson Note</h5>
+                    <div>
+                        <button class="btn btn-sm btn-outline-primary me-2" onclick="copyLesson()">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                        <button class="btn btn-sm btn-outline-success" onclick="printLesson()">
+                            <i class="fas fa-print"></i> Print
+                        </button>
+                    </div>
+                </div>
+                <div id="lessonContent" class="lesson-result-container"></div>
+            </div>
+
+            <!-- Error -->
+            <div id="errorMsg" class="alert alert-danger mt-3" style="display: none;"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ============================================
+// TAI - Generate Lesson (Enhanced)
+// ============================================
+
+const token = localStorage.getItem('access_token');
+if (!token) { window.location.href = '/login'; }
+
+const userName = localStorage.getItem('user_name');
+if (userName) { document.getElementById('userName').innerText = userName; }
+
+// Highlight current page in sidebar
+const currentPath = window.location.pathname;
+document.querySelectorAll('.teacher-sidebar a').forEach(link => {
+    if (link.getAttribute('href') === currentPath) { link.classList.add('active'); }
+});
+
+document.querySelectorAll('.teacher-sidebar a').forEach(link => {
+    link.addEventListener('click', function() {
+        document.getElementById('teacherSidebar').classList.remove('show');
+    });
+});
+
+// ============================================
+// RENDER LESSON FROM JSON
+// ============================================
+
+function renderLesson(lessonData) {
+    // If it's a string (markdown/HTML), try to parse JSON first
+    let data = lessonData;
+    if (typeof lessonData === 'string') {
+        try {
+            data = JSON.parse(lessonData);
+        } catch (e) {
+            // If not JSON, treat as HTML content
+            return `<div>${lessonData.replace(/\n/g, '<br>')}</div>`;
+        }
+    }
+
+    let html = '';
+
+    // ===== LESSON OVERVIEW =====
+    if (data.lesson_overview) {
+        const ov = data.lesson_overview;
+        html += `<h3>📋 Lesson Overview</h3>`;
+        html += `<table class="lesson-table">
+            <thead><tr><th>Subject</th><th>Topic</th><th>Class</th><th>Term</th><th>Duration</th></tr></thead>
+            <tbody><tr>
+                <td><strong>${ov.subject || 'N/A'}</strong></td>
+                <td>${ov.topic || 'N/A'}</td>
+                <td>${ov.class || 'N/A'}</td>
+                <td>${ov.term || 'N/A'}</td>
+                <td>${ov.duration || 'N/A'}</td>
+            </tr></tbody>
+        </table>`;
+
+        if (ov.date_time || ov.learning_objectives) {
+            html += `<table class="lesson-table">
+                <thead><tr><th>Date & Time</th><th>Learning Objectives</th></tr></thead>
+                <tbody><tr>
+                    <td><strong>${ov.date_time || 'N/A'}</strong></td>
+                    <td>
+                        ${Array.isArray(ov.learning_objectives) ? ov.learning_objectives.map(obj => `<span class="obj-badge explain">${obj}</span>`).join(' ') :
+                            ov.learning_objectives || 'N/A'}
+                    </td>
+                </tr></tbody>
+            </table>`;
+        }
+    }
+
+    // ===== PREVIOUS KNOWLEDGE =====
+    if (data.previous_knowledge) {
+        html += `<h4><i class="fas fa-link"></i>Previous Knowledge</h4>`;
+        html += `<div style="background:#f8fafc; padding:15px; border-radius:10px; margin-bottom:15px;">${data.previous_knowledge}</div>`;
+    }
+
+    // ===== BEHAVIORAL OBJECTIVES =====
+    if (data.behavioral_objectives && Array.isArray(data.behavioral_objectives)) {
+        html += `<h4><i class="fas fa-bullseye"></i>Behavioral Objectives</h4>`;
+        html += `<table class="lesson-table">
+            <thead><tr><th>Objective</th><th>Success Criteria</th><th>Assessment Method</th></tr></thead>
+            <tbody>`;
+        data.behavioral_objectives.forEach(obj => {
+            const badgeClass = obj.objective ? obj.objective.toLowerCase() : '';
+            html += `<tr>
+                <td><span class="obj-badge ${badgeClass}">${obj.objective || 'N/A'}</span></td>
+                <td>${obj.success_criteria || 'N/A'}</td>
+                <td>${obj.assessment || 'N/A'}</td>
+            </tr>`;
+        });
+        html += `</tbody></table>`;
+    }
+
+    // ===== INSTRUCTIONAL MATERIALS =====
+    if (data.instructional_materials && Array.isArray(data.instructional_materials)) {
+        html += `<h4><i class="fas fa-box"></i>Instructional Materials</h4>`;
+        html += `<table class="lesson-table">
+            <thead><tr><th>Material</th><th>Quantity</th><th>Purpose</th></tr></thead>
+            <tbody>`;
+        data.instructional_materials.forEach(mat => {
+            html += `<tr>
+                <td><strong>${mat.material || 'N/A'}</strong></td>
+                <td>${mat.quantity || 'N/A'}</td>
+                <td>${mat.purpose || 'N/A'}</td>
+            </tr>`;
+        });
+        html += `</tbody></table>`;
+    }
+
+    // ===== LESSON PRESENTATION =====
+    if (data.lesson_presentation && Array.isArray(data.lesson_presentation)) {
+        html += `<h4><i class="fas fa-chalkboard-teacher"></i>Lesson Presentation</h4>`;
+        data.lesson_presentation.forEach(step => {
+            html += `<div class="step-card">
+                <strong>${step.step || 'Step'}</strong>
+                <span class="duration">(${step.duration || 'N/A'})</span>
+                <div style="margin-top:5px;">${step.activity || 'N/A'}</div>
+            </div>`;
+        });
+    }
+
+    // ===== TEACHING METHODOLOGY =====
+    if (data.teaching_methodology) {
+        html += `<h4><i class="fas fa-users"></i>Teaching Methodology</h4>`;
+        const tm = data.teaching_methodology;
+        html += `<div style="background:#f8fafc; padding:15px; border-radius:10px; margin-bottom:15px;">
+            <div><strong>Strategy:</strong> ${tm.strategy || 'N/A'}</div>
+            <div><strong>Student Activities:</strong> ${tm.student_activities || 'N/A'}</div>
+            <div><strong>Differentiation:</strong> ${tm.differentiation || 'N/A'}</div>
+        </div>`;
+    }
+
+    // ===== EVALUATION =====
+    if (data.evaluation && Array.isArray(data.evaluation)) {
+        html += `<h4><i class="fas fa-check-double"></i>Evaluation</h4>`;
+        html += `<table class="lesson-table">
+            <thead><tr><th>Question</th><th>Answer</th><th>Marks</th></tr></thead>
+            <tbody>`;
+        data.evaluation.forEach(q => {
+            html += `<tr>
+                <td>${q.question || 'N/A'}</td>
+                <td><span style="color:#065f46; font-weight:500;">${q.answer || 'N/A'}</span></td>
+                <td>${q.marks || 'N/A'}</td>
+            </tr>`;
+        });
+        html += `</tbody></table>`;
+    }
+
+    // ===== SUMMARY =====
+    if (data.summary) {
+        html += `<h4><i class="fas fa-list-ul"></i>Summary</h4>`;
+        html += `<table class="lesson-table">
+            <thead><tr><th>Key Concepts</th><th>Key Vocabulary</th></tr></thead>
+            <tbody><tr>
+                <td>${Array.isArray(data.summary.key_concepts) ? data.summary.key_concepts.join(', ') : 'N/A'}</td>
+                <td>${Array.isArray(data.summary.key_vocabulary) ? data.summary.key_vocabulary.join(', ') : 'N/A'}</td>
+            </tr></tbody>
+        </table>`;
+    }
+
+    // ===== ASSIGNMENT =====
+    if (data.assignment && Array.isArray(data.assignment)) {
+        html += `<h4><i class="fas fa-pencil-alt"></i>Assignment</h4>`;
+        html += `<div style="background:#f8fafc; padding:15px; border-radius:10px; margin-bottom:15px;">`;
+        data.assignment.forEach((q, i) => {
+            html += `<div>${i+1}. ${q}</div>`;
+        });
+        html += `</div>`;
+    }
+
+    // ===== ANSWER KEY =====
+    if (data.answer_key && Array.isArray(data.answer_key)) {
+        html += `<h4><i class="fas fa-key"></i>Answer Key</h4>`;
+        html += `<div style="background:#eef2ff; padding:15px; border-radius:10px; margin-bottom:15px;">`;
+        data.answer_key.forEach((ans, i) => {
+            html += `<div><strong>${i+1}.</strong> ${ans}</div>`;
+        });
+        html += `</div>`;
+    }
+
+    // ===== TEACHER'S NOTES =====
+    if (data.teachers_notes) {
+        html += `<h4><i class="fas fa-sticky-note"></i>Teacher's Notes</h4>`;
+        html += `<div style="background:#fef3c7; padding:15px; border-radius:10px; border-left:4px solid #f59e0b;">${data.teachers_notes}</div>`;
+    }
+
+    return html;
+}
+
+// ============================================
+// FORM SUBMISSION
+// ============================================
+
+document.getElementById('lessonForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const data = {
+        class_level: document.getElementById('class_level').value,
+        subject: document.getElementById('subject').value,
+        term: document.getElementById('term').value,
+        topic: document.getElementById('topic').value,
+        additional_notes: document.getElementById('additional_notes').value
+    };
+
+    const generateBtn = document.getElementById('generateBtn');
+    const loading = document.getElementById('loading');
+    const result = document.getElementById('result');
+    const errorMsg = document.getElementById('errorMsg');
+
+    generateBtn.disabled = true;
+    generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+    loading.style.display = 'block';
+    result.style.display = 'none';
+    errorMsg.style.display = 'none';
+
+    try {
+        const res = await fetch('/api/lessons/generate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify(data)
+        });
+
+        const responseData = await res.json();
+
+        if (responseData.success) {
+            const content = responseData.content || responseData.lesson_note || '';
+            
+            // Try to parse as JSON first
+            let renderedHtml = '';
+            try {
+                const jsonData = JSON.parse(content);
+                renderedHtml = renderLesson(jsonData);
+            } catch {
+                // If not JSON, treat as markdown/HTML with tables
+                renderedHtml = `<div>${content.replace(/\n/g, '<br>')}</div>`;
+            }
+            
+            document.getElementById('lessonContent').innerHTML = renderedHtml;
+            window.currentLessonContent = content;
+            result.style.display = 'block';
+            result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            errorMsg.innerHTML = responseData.detail || 'Failed to generate lesson. Please try again.';
+            errorMsg.style.display = 'block';
+        }
+    } catch (error) {
+        errorMsg.innerHTML = 'Connection error. Please check your network and try again.';
+        errorMsg.style.display = 'block';
+    } finally {
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '<i class="fas fa-magic me-2"></i>Generate Lesson';
+        loading.style.display = 'none';
+    }
+});
+
+// ============================================
+// COPY & PRINT FUNCTIONS
+// ============================================
+
+function copyLesson() {
+    const content = document.getElementById('lessonContent').innerText;
+    if (content) {
+        navigator.clipboard.writeText(content).then(() => {
+            alert('✅ Lesson copied to clipboard!');
+        }).catch(() => {
+            // Fallback
+            const textarea = document.createElement('textarea');
+            textarea.value = content;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            alert('✅ Lesson copied to clipboard!');
+        });
+    }
+}
+
+function printLesson() {
+    const content = document.getElementById('lessonContent');
+    if (content) {
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+            <html>
+                <head>
+                    <title>Lesson Note</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+                    <style>
+                        body { font-family: 'Segoe UI', Arial, sans-serif; padding: 40px; max-width: 1100px; margin: 0 auto; background: white; }
+                        .lesson-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+                        .lesson-table th { background: #4f46e5; color: white; padding: 8px 12px; text-align: left; }
+                        .lesson-table td { padding: 8px 12px; border-bottom: 1px solid #ddd; }
+                        .lesson-table tr:nth-child(even) { background: #f8fafc; }
+                        .step-card { background: #f8fafc; padding: 12px 16px; margin: 8px 0; border-left: 4px solid #4f46e5; border-radius: 6px; }
+                        .obj-badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 600; background: #dbeafe; color: #1e40af; }
+                        .lesson-result-container { padding: 20px; }
+                        h3 { color: #1a252f; border-bottom: 3px solid #4f46e5; padding-bottom: 10px; }
+                        h4 { color: #2c3e50; margin: 20px 0 10px 0; background: #eef2ff; padding: 8px 12px; border-radius: 6px; }
+                        @media print { body { padding: 20px; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="lesson-result-container">
+                        ${content.innerHTML}
+                    </div>
+                    <script>
+                        window.onload = function() { window.print(); window.close(); }
+                    <\/script>
+                </body>
+            </html>
+        `);
+        printWindow.document.close();
+    }
+}
+</script>
+</body>
+</html>

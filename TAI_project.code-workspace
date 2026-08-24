@@ -17,6 +17,7 @@
 				"username": "postgres",
 				"password": "root"
 			}
-		]
+		],
+		"DockerRun.DisableDockerrc": true
 	}
 }

@@ -1,0 +1,455 @@
+/* ============================================
+   TAI - Teacher My Lessons Styles
+   ============================================ */
+
+/* Lessons Table */
+.lessons-table {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.lessons-table th {
+    background: #f8f9fa;
+    padding: 15px;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.lessons-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #e9ecef;
+    vertical-align: middle;
+}
+
+.lessons-table tr:hover {
+    background: #f8f9fa;
+}
+
+/* ============================================
+   ACTION BUTTONS - COLORFUL & BEAUTIFUL
+   ============================================ */
+
+/* View Button */
+.btn-view {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 5px rgba(102, 126, 234, 0.3);
+}
+
+.btn-view:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.btn-view i {
+    font-size: 12px;
+}
+
+/* Delete Button */
+.btn-delete {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 8px;
+    box-shadow: 0 2px 5px rgba(245, 87, 108, 0.3);
+}
+
+.btn-delete:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(245, 87, 108, 0.4);
+    background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+}
+
+.btn-delete i {
+    font-size: 12px;
+}
+
+/* Action Buttons Container */
+.action-buttons {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+}
+
+/* Subject Badge */
+.badge.bg-primary {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%) !important;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+/* Topic Link */
+.lessons-table td strong {
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+/* Class and Term Badges */
+.lessons-table td:nth-child(4), 
+.lessons-table td:nth-child(5) {
+    font-weight: 500;
+}
+
+/* Modal Styling */
+.modal-content {
+    border-radius: 12px;
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 12px 12px 0 0;
+}
+
+.modal-header .btn-close {
+    filter: brightness(0) invert(1);
+}
+
+.modal-body {
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.lesson-detail {
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
+/* Pagination */
+.pagination {
+    margin-top: 20px;
+    justify-content: center;
+}
+
+.page-item.active .page-link {
+    background: #667eea;
+    border-color: #667eea;
+}
+
+.page-link {
+    color: #667eea;
+}
+
+.page-link:hover {
+    background: #667eea;
+    color: white;
+}
+
+/* Search Box */
+.search-box {
+    margin-bottom: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+.search-box input {
+    flex: 1;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.search-box button {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.search-box button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+}
+
+/* Empty State */
+.text-center.py-4 {
+    color: #6c757d;
+    font-style: italic;
+}
+
+
+/* ============================================
+   TAI - Enhanced Lesson Note Styles
+   ============================================ */
+
+.lesson-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.lesson-card {
+    background: white;
+    border-radius: 16px;
+    padding: 35px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: 1px solid #e5e7eb;
+}
+
+/* Lesson Header */
+.lesson-header {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: white;
+    padding: 25px 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.lesson-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.lesson-header .meta-info {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.lesson-header .meta-info span {
+    background: rgba(255,255,255,0.15);
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+}
+
+/* Section Headings */
+.lesson-section {
+    margin-bottom: 25px;
+}
+
+.lesson-section h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    padding-bottom: 8px;
+    border-bottom: 3px solid #4f46e5;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.lesson-section h2 .section-icon {
+    color: #4f46e5;
+}
+
+.lesson-section h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #374151;
+    margin-top: 15px;
+    margin-bottom: 10px;
+}
+
+/* Tables */
+.lesson-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.lesson-table thead {
+    background: linear-gradient(135deg, #4f46e5, #6d28d9);
+    color: white;
+}
+
+.lesson-table th {
+    padding: 12px 18px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.lesson-table td {
+    padding: 10px 18px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.lesson-table tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.lesson-table tbody tr:hover {
+    background: #eef2ff;
+}
+
+/* Colored Sections */
+.section-purple {
+    border-left: 4px solid #4f46e5;
+    padding: 15px 20px;
+    background: #f5f3ff;
+    border-radius: 0 10px 10px 0;
+}
+
+.section-green {
+    border-left: 4px solid #10b981;
+    padding: 15px 20px;
+    background: #ecfdf5;
+    border-radius: 0 10px 10px 0;
+}
+
+.section-yellow {
+    border-left: 4px solid #f59e0b;
+    padding: 15px 20px;
+    background: #fffbeb;
+    border-radius: 0 10px 10px 0;
+}
+
+.section-red {
+    border-left: 4px solid #ef4444;
+    padding: 15px 20px;
+    background: #fef2f2;
+    border-radius: 0 10px 10px 0;
+}
+
+.section-blue {
+    border-left: 4px solid #3b82f6;
+    padding: 15px 20px;
+    background: #eff6ff;
+    border-radius: 0 10px 10px 0;
+}
+
+/* Answer Key */
+.answer-key {
+    background: #f0fdf4;
+    border: 2px solid #10b981;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 15px;
+}
+
+.answer-key h4 {
+    color: #065f46;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.answer-key .answer-item {
+    padding: 6px 0;
+    border-bottom: 1px solid #d1fae5;
+    display: flex;
+    gap: 15px;
+}
+
+.answer-key .answer-item .q {
+    font-weight: 500;
+    min-width: 30px;
+    color: #065f46;
+}
+
+.answer-key .answer-item .a {
+    color: #1a1a2e;
+}
+
+/* Teaching Steps */
+.step-container {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.step-number {
+    width: 36px;
+    height: 36px;
+    background: #4f46e5;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.step-content {
+    flex: 1;
+}
+
+.step-content .step-title {
+    font-weight: 600;
+    color: #1a1a2e;
+}
+
+.step-content .step-time {
+    color: #6b7280;
+    font-size: 0.85rem;
+}
+
+/* Tags */
+.tag {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 15px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin: 2px 4px 2px 0;
+}
+
+.tag-subject { background: #eef2ff; color: #4f46e5; }
+.tag-class { background: #fef3c7; color: #92400e; }
+.tag-term { background: #d1fae5; color: #065f46; }
+
+/* Print Styles */
+@media print {
+    .lesson-container { padding: 0; }
+    .lesson-card { box-shadow: none; border: none; padding: 20px; }
+    .lesson-header { background: #4f46e5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .lesson-table thead { background: #4f46e5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .section-purple, .section-green, .section-yellow, .section-red, .section-blue { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .lesson-card { padding: 20px; }
+    .lesson-header h1 { font-size: 1.3rem; }
+    .lesson-header .meta-info { flex-direction: column; gap: 8px; }
+    .step-container { flex-direction: column; }
+    .lesson-table { font-size: 0.85rem; }
+    .lesson-table th, .lesson-table td { padding: 8px 12px; }
+}
